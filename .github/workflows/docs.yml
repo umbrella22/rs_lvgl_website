@@ -30,7 +30,7 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: package-lock.json
-      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: dtolnay/rust-toolchain@stable
         with:
           # Bindgen formats its output so diagnostics do not repeat entire bindings.
           components: rustfmt

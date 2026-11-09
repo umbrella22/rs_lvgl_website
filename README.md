@@ -14,7 +14,7 @@ The `source/` submodule pins rs_lvgl 0.7.0 (`v0.7.0`), vendored LVGL, native con
 desktop studio used by the browser consumers. Builds use that revision without
 requiring a separate library checkout next to this repository.
 
-Install Node.js 24, Rust 1.99.1 with rustfmt, a C/C++ compiler, libclang and
+Install Node.js 24, Rust stable with rustfmt, a C/C++ compiler, libclang and
 Emscripten 6.0.13, then run:
 
 ```sh
