@@ -4,6 +4,26 @@ import { repositoryRoot, runProcess } from "./playground-native.mjs";
 export const wasmTarget = "wasm32-unknown-emscripten";
 export const wasmBuildRoot = path.join(repositoryRoot, "target/rspress-wasm");
 
+export function emscriptenArtifacts(output, binary) {
+  const products = [];
+  for (const line of output.split("\n")) {
+    let message;
+    try { message = JSON.parse(line); } catch { continue; }
+    if (message?.reason === "compiler-artifact" && message.target.name === binary &&
+        message.target.kind.includes("bin")) {
+      products.push(message);
+    }
+  }
+  const [product] = products;
+  const modules = product?.filenames.filter((name) => name.endsWith(".js")) ?? [];
+  const binaries = product?.filenames.filter((name) => name.endsWith(".wasm")) ?? [];
+  if (products.length !== 1 || modules.length !== 1 || binaries.length !== 1 ||
+      modules[0] !== product.executable) {
+    throw new Error(`Expected Cargo to report one JavaScript executable and its Wasm for ${binary}.`);
+  }
+  return { module: modules[0], wasm: binaries[0] };
+}
+
 export async function emscriptenEnvironment({ signal, timeout = 120_000 } = {}) {
   for (const name of ["LVGL_CONFIG_PATH", "LVGL_EXTRA_C_DIR", "LVGL_EXTRA_HEADERS", "LVGL_CFLAGS", "LVGL_SYSROOT", "CFLAGS", "CXXFLAGS", "RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS"]) {
     if (process.env[name]) throw new Error(`Unset ${name} when building documentation previews.`);

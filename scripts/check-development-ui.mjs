@@ -29,7 +29,7 @@ const layoutApi = await fs.readFile(path.join(librarySource, "rs_lvgl_ui/src/con
 assert.ok(/pub fn container</.test(layoutApi), "requires the UI API from 0.6.0 or later");
 const uiManifest = await fs.readFile(path.join(librarySource, "rs_lvgl_ui/Cargo.toml"), "utf8");
 const apiVersion = uiManifest.match(/^version = "([^"]+)"/m)?.[1];
-assert.equal(apiVersion, "0.7.0", "migration examples require the matching 0.7.0 source");
+assert.match(apiVersion ?? "", /^0\.8\.\d+$/, "requires the pinned rs_lvgl_ui 0.8 series");
 const claritySource = await fs.readFile(path.join(websiteRoot, "playground/development/api-clarity.rs"), "utf8");
 const depthSource = await fs.readFile(path.join(websiteRoot, "playground/development/capability-depth.rs"), "utf8");
 const customSource = await fs.readFile(path.join(websiteRoot, "playground/development/custom-props.rs"), "utf8");

@@ -1,6 +1,6 @@
 ---
 title: Debug with EmbedScope
-description: Opt into EmbedScope for rs_lvgl applications, inspect real native objects and display pixels, and omit diagnostics from production builds.
+description: Run the rs_lvgl 0.8 and EmbedScope 0.6 reference application and inspect a brightness slider’s input outcome and completed frame.
 ---
 
 # Debug with EmbedScope
@@ -24,27 +24,33 @@ A device continues running its installed image after a feature-disabled build. I
 
 ## Run the native integration example
 
-[examples/embedscope](https://github.com/umbrella22/rs_lvgl/tree/main/examples/embedscope) is an independent application using published `rs_lvgl` / `rs_lvgl_ui` 0.3.1 and EmbedScope 0.1.0. It renders a real LVGL counter into a 320 × 240 memory display. **It does not open a simulator window**; the Inspector shows the actual LVGL flush output.
+The `rs_lvgl` 0.8 and EmbedScope 0.6.0 example renders a counter and a brightness
+slider into a 320 × 240 LVGL memory display. Inspector shows the RGB888 flush
+output. [Reference application](https://github.com/umbrella22/rs_lvgl/tree/v0.8.1/examples/embedscope)
 
-Download the CLI ZIP from [EmbedScope Releases](https://github.com/umbrella22/EmbedScope/releases/latest), extract it and add the executable directory to PATH. Running the example also requires Rust/Cargo, a native C compiler and libclang. SDL is not required. From the rs_lvgl repository root:
+Install the CLI and Inspector from [EmbedScope 0.6.0](https://github.com/umbrella22/EmbedScope/releases/tag/v0.6.0).
+The example builds with Rust, a native C compiler and libclang. Run it from the
+rs_lvgl repository root.
 
 ```sh
 cargo run --manifest-path examples/embedscope/Cargo.toml --features embedscope
 ```
 
-The default endpoint is `tcp://127.0.0.1:9338`. In another terminal:
+The default endpoint is `tcp://127.0.0.1:9338`. The tree reports the current
+pixel locations of `settings.increment` and `action:settings.brightness`.
+Choose a new filename for each capture.
 
 ```sh
 escope -d tcp://127.0.0.1:9338 --json info
 escope -d tcp://127.0.0.1:9338 --json ui tree
-escope -d tcp://127.0.0.1:9338 display capture counter-before.png
-escope -d tcp://127.0.0.1:9338 input tap 100 140 --hold-ms 60
-escope -d tcp://127.0.0.1:9338 display capture counter-after.png
+escope -d tcp://127.0.0.1:9338 display capture settings.png
 ```
 
-Choose unused capture filenames. Check the model is `LVGL 9.6 / memory display`; a tap changes the count and rendered pixels. The general native adapter exports real objects as generic `lv_obj` nodes with geometry/state and empty names. Semantic widget types, label text and declarative paths require an application `TreeSource`.
-
-Connect the desktop Inspector to the same TCP endpoint. A canvas click selects an object by default; enable sending taps to reproduce input. The example accepts loopback addresses only and serves one connection at a time. Use the CLI and Inspector in turn; concurrent SDK requests share one Session.
+Connect Inspector 0.6 to the same endpoint after the CLI exits. Enable
+**Send taps** and click near the middle of the brightness slider. **Last observed
+action** reports the outcome and shows the completed frame number when the
+preview matches. The example includes presets for rejection and an unconfirmed
+preview. [Reproduction steps](https://github.com/umbrella22/rs_lvgl/blob/v0.8.1/examples/embedscope/README.md#reproduce-slider-outcomes)
 
 ## Give the application one explicit switch
 
@@ -61,12 +67,15 @@ embedscope = [
 ]
 
 [dependencies]
-escope-protocol = { version = "0.1.0", optional = true }
-escope-agent = { version = "0.1.0", optional = true }
-escope-lvgl = { version = "0.1.0", features = ["native"], optional = true }
+escope-protocol = { version = "0.6.0", optional = true }
+escope-agent = { version = "0.6.0", optional = true }
+escope-lvgl = { version = "0.6.0", default-features = false, optional = true }
 ```
 
 Keep the application's existing `rs_lvgl_ui` dependency/configuration. Gate the diagnostic modules, initialization, buffers, log fan-out and transport behind `#[cfg(feature = "embedscope")]`. Selecting dependencies makes APIs available; the application still implements Backend and byte transport.
+
+Applications using `escope-lvgl 0.6/native` for `NativeTree` share the
+`rs_lvgl_sys` 0.8 provider, source and configuration.
 
 These related switches have distinct purposes:
 
@@ -103,7 +112,7 @@ cargo fw --features embedscope
 cargo fw
 ```
 
-`cargo fw` already includes `--release`. Install the diagnostic image with Dango tooling, then connect to the enumerated second CDC with `--dtr on`. The official v0.4.0 image has no diagnostic Agent. Follow the [EmbedScope Dango OS guide](https://umbrella22.github.io/EmbedScope_website/en/integration/dango.html) for integration, port selection, and native/Lua screen diagnosis.
+`cargo fw` already includes `--release`. Install the diagnostic image with Dango tooling, then connect to the enumerated second CDC with `--dtr on`. Follow the [EmbedScope Dango OS guide](https://umbrella22.github.io/EmbedScope_website/en/integration/dango.html) for integration, port selection, and native/Lua screen diagnosis.
 
 ## Verify a production build
 

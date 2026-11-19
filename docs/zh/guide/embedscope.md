@@ -1,6 +1,6 @@
 ---
 title: 使用 EmbedScope 调试
-description: 为 rs_lvgl 应用按需开启 EmbedScope，检查真实对象树和显示画面，并在正式构建中关闭诊断入口。
+description: 运行 rs_lvgl 0.8 与 EmbedScope 0.6 示例，在 Inspector 中检查亮度滑块的输入结果和已完成帧。
 ---
 
 # 使用 EmbedScope 调试
@@ -24,27 +24,23 @@ description: 为 rs_lvgl 应用按需开启 EmbedScope，检查真实对象树�
 
 ## 先运行原生接入示例
 
-仓库中的 [examples/embedscope](https://github.com/umbrella22/rs_lvgl/tree/main/examples/embedscope) 是一个独立应用，使用 crates.io 上的 `rs_lvgl` / `rs_lvgl_ui` 0.3.1 和 EmbedScope 0.1.0。它在 320 × 240 内存显示上运行真实 LVGL 计数器，**没有独立的模拟器窗口**；可以从 Inspector 查看实际 LVGL 刷新出的画面。
+示例应用使用 rs_lvgl 0.8 和 EmbedScope 0.6.0，在 320 × 240 的 LVGL 内存显示上绘制计数器和亮度滑块。Inspector 显示实际刷新的 RGB888 画面。[接入示例](https://github.com/umbrella22/rs_lvgl/tree/v0.8.1/examples/embedscope)
 
-从 [EmbedScope Releases](https://github.com/umbrella22/EmbedScope/releases/latest) 下载 CLI ZIP，解压并将可执行文件所在目录加入 PATH。运行示例还需准备 Rust/Cargo、原生 C 编译器和 libclang，不需要 SDL。在 rs_lvgl 仓库根目录执行：
+下载 [EmbedScope 0.6.0](https://github.com/umbrella22/EmbedScope/releases/tag/v0.6.0) 的 CLI 和 Inspector。构建示例需要 Rust、原生 C 编译器和 libclang。在 rs_lvgl 仓库根目录执行以下命令。
 
 ```sh
 cargo run --manifest-path examples/embedscope/Cargo.toml --features embedscope
 ```
 
-默认监听 `tcp://127.0.0.1:9338`。在另一个终端检查身份与 UI：
+默认端点为 `tcp://127.0.0.1:9338`。对象树会给出 `settings.increment` 和 `action:settings.brightness` 的当前像素坐标。每次截图使用新的文件名。
 
 ```sh
 escope -d tcp://127.0.0.1:9338 --json info
 escope -d tcp://127.0.0.1:9338 --json ui tree
-escope -d tcp://127.0.0.1:9338 display capture counter-before.png
-escope -d tcp://127.0.0.1:9338 input tap 100 140 --hold-ms 60
-escope -d tcp://127.0.0.1:9338 display capture counter-after.png
+escope -d tcp://127.0.0.1:9338 display capture settings.png
 ```
 
-使用尚不存在的截图文件名。确认 model 为 `LVGL 9.6 / memory display`；点击后计数和画面会变化。对象树来自真实 native 对象，通用适配器提供 `lv_obj`、几何和状态，名称为空。需要控件语义、label 文本或声明式路径时，由应用实现自定义 `TreeSource`。
-
-在桌面 Inspector 中输入同一个 TCP 地址。默认点击画面用于选择对象，开启发送点击选项后才会注入输入。示例只监听本机回环地址，同一时间服务一个连接；CLI 与 Inspector 轮流使用，SDK 的并发请求复用同一个 Session。
+CLI 退出后，在 Inspector 0.6 中连接同一个地址。开启**发送点击**，点击亮度滑块中部。**最近观测到的操作**会显示结果，预览像素匹配时还会显示已完成帧的编号。拒绝输入和预览未确认的场景可通过示例参数复现。[复现步骤](https://github.com/umbrella22/rs_lvgl/blob/v0.8.1/examples/embedscope/README.md#reproduce-slider-outcomes)
 
 ## 在应用中保留一个明确开关
 
@@ -61,12 +57,14 @@ embedscope = [
 ]
 
 [dependencies]
-escope-protocol = { version = "0.1.0", optional = true }
-escope-agent = { version = "0.1.0", optional = true }
-escope-lvgl = { version = "0.1.0", features = ["native"], optional = true }
+escope-protocol = { version = "0.6.0", optional = true }
+escope-agent = { version = "0.6.0", optional = true }
+escope-lvgl = { version = "0.6.0", default-features = false, optional = true }
 ```
 
 应用仍需正常依赖和配置 `rs_lvgl_ui`。把诊断模块、初始化、缓冲、日志 fan-out 和传输入口放在 `#[cfg(feature = "embedscope")]` 后。启用依赖只提供接口，应用还需要实现 Backend 与字节传输。
+
+`escope-lvgl 0.6/native` 使用 `rs_lvgl_sys` 0.8。启用 `NativeTree` 时，应用和适配器使用同一个 provider、依赖来源和配置。
 
 几个相关开关的职责不同：
 
@@ -103,7 +101,7 @@ cargo fw --features embedscope
 cargo fw
 ```
 
-`cargo fw` 已包含 `--release`。诊断固件需要通过团子工具安装，再使用实际枚举出的第二路 CDC 和 `--dtr on` 连接；官方 v0.4.0 镜像没有诊断 Agent。接入、端口选择和原生/Lua 页面调试见 [EmbedScope 团子 OS 指南](https://umbrella22.github.io/EmbedScope_website/integration/dango.html)。
+`cargo fw` 已包含 `--release`。诊断固件需要通过团子工具安装，再使用实际枚举出的第二路 CDC 和 `--dtr on` 连接。接入、端口选择和原生/Lua 页面调试见 [EmbedScope 团子 OS 指南](https://umbrella22.github.io/EmbedScope_website/integration/dango.html)。
 
 ## 验证正式构建
 

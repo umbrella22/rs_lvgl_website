@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { repositoryRoot, websiteRoot, runProcess, sha256 } from "./playground-native.mjs";
-import { emscriptenEnvironment, wasmTarget as target, wasmBuildRoot as buildRoot } from "./emscripten.mjs";
+import { emscriptenArtifacts, emscriptenEnvironment, wasmTarget as target, wasmBuildRoot as buildRoot } from "./emscripten.mjs";
 import { wasmRoot, wasmInputs, wasmFiles, verifyWasm, studioSources } from "./wasm-assets.mjs";
 
 const check = process.argv.includes("--check");
@@ -28,16 +28,16 @@ async function command(cmd, args, options = {}) {
 try { await fs.access(path.join(crate, "Cargo.lock")); }
 catch { await command("cargo", ["generate-lockfile", "--manifest-path", path.join(crate, "Cargo.toml"), "--offline"], { env }); }
 console.log(`Compiling shared component studio with ${rust}; ${emscripten}`);
-const result = await runProcess("cargo", ["build", "--manifest-path", path.join(crate, "Cargo.toml"), "--target", target, "--release", "--locked", "--offline"], {
+const result = await runProcess("cargo", ["build", "--manifest-path", path.join(crate, "Cargo.toml"), "--target", target, "--release", "--locked", "--offline", "--message-format=json-render-diagnostics"], {
   cwd: repositoryRoot, env, timeout: 600_000, maxOutput: 32 * 1024 * 1024,
 });
 await fs.writeFile(path.join(buildRoot, "build.log"), result.stdout + result.stderr);
 if (result.code) throw new Error(`Wasm build failed (full log: target/rspress-wasm/build.log):\n${result.stderr.slice(-10000)}`);
 // Publish only a complete successful build. The manifest is written last.
 await fs.mkdir(wasmRoot, { recursive: true });
-const built = path.join(buildRoot, target, "release/deps/rs_lvgl_browser_studio");
-await fs.copyFile(`${built}.js`, path.join(wasmRoot, "studio.mjs"));
-await fs.copyFile(`${built}.wasm`, path.join(wasmRoot, "studio.wasm"));
+const built = emscriptenArtifacts(result.stdout, "rs-lvgl-browser-studio");
+await fs.copyFile(built.module, path.join(wasmRoot, "studio.mjs"));
+await fs.copyFile(built.wasm, path.join(wasmRoot, "studio.wasm"));
 await fs.writeFile(path.join(crate, "sources.json"), JSON.stringify(await studioSources(), null, 2) + "\n");
 const inputs = await wasmInputs();
 const outputs = {};

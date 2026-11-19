@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { emscriptenEnvironment, wasmTarget, wasmBuildRoot } from "./emscripten.mjs";
+import { emscriptenArtifacts, emscriptenEnvironment, wasmTarget, wasmBuildRoot } from "./emscripten.mjs";
 import { repositoryRoot, websiteRoot, runProcess, ProcessFailure, compilerDiagnostics, validateRenderRequest, sha256 } from "./playground-native.mjs";
 import { libraryRoot } from "./paths.mjs";
 
@@ -57,9 +57,9 @@ export class WasmCompiler {
         ok: false, kind: "compile", sourceHash,
         diagnostics: diagnostics.length ? diagnostics : [{ level: "error", message: build.stderr.slice(-4000) }],
       };
-      const built = path.join(wasmBuildRoot, wasmTarget, "release/deps", this.name.replaceAll("-", "_"));
-      const module = await fs.readFile(`${built}.js`, "utf8");
-      const bytes = await fs.readFile(`${built}.wasm`);
+      const built = emscriptenArtifacts(build.stdout, this.name);
+      const module = await fs.readFile(built.module, "utf8");
+      const bytes = await fs.readFile(built.wasm);
       if (!WebAssembly.validate(bytes)) throw new Error("Compiler produced invalid WebAssembly.");
       return {
         ok: true, sourceHash, module, wasm: bytes.toString("base64"), diagnostics,

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { emscriptenArtifacts } from "./emscripten.mjs";
 import { verifyWasm } from "./wasm-assets.mjs";
 import { sha256 } from "./playground-native.mjs";
 
@@ -30,4 +31,21 @@ test("Wasm validation rejects stale identities, changed bytes, missing output an
     await fs.unlink(path.join(root, "studio.mjs"));
     await assert.rejects(verifyWasm(root, { digest: "current" }), /ENOENT/);
   } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
+
+test("Emscripten output follows Cargo's artifact pair for the requested binary", () => {
+  const js = "/target/release/es-output-fixture.js";
+  const wasm = "/target/release/es_output_fixture.wasm";
+  const artifact = {
+    reason: "compiler-artifact",
+    target: { name: "es-output-fixture", kind: ["bin"] },
+    filenames: [js, wasm],
+    executable: js,
+  };
+  const output = JSON.stringify(artifact);
+  assert.deepEqual(emscriptenArtifacts(output, artifact.target.name), { module: js, wasm });
+  assert.throws(() => emscriptenArtifacts(output, "other-binary"), /Expected Cargo/);
+  const missing = JSON.stringify({ ...artifact, filenames: [js] });
+  assert.throws(() => emscriptenArtifacts(missing, artifact.target.name), /Expected Cargo/);
 });

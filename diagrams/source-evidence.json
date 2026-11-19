@@ -134,7 +134,7 @@
       "path": "rs_lvgl_ui/Cargo.toml",
       "line": 21,
       "endLine": 44,
-      "fileSha256": "d8b803511b3c2e67d4ff5b55962434bd47712d96295cae4d1e99f471f9db3eab",
+      "fileSha256": "d7ee0d4ca58b75e0d716aebe49cdc93331a262e9a0fdb8240d8cfccd3076510b",
       "excerptSha256": "7ea0f8db35bdf0aaabbcb935f544e8bf62fe17c68287573b5fd5164d5f27e631",
       "excerpt": "[features]\n# `alloc` is the only capability required on bare-metal targets. It enables the\n# allocator-aware parts of the `rs_lvgl` crate; `rs_lvgl_ui` itself always requires\n# `alloc`.\ndefault = [\"alloc\", \"components\", \"widgets-all\", \"fonts-vendored\"]\nalloc = [\"rs_lvgl/alloc\"]\n# Composite components (`rs_lvgl_ui::components`): lists, panels, stack\n# navigation, dialogs and toasts built from plain nodes.\ncomponents = []\n# Acceptance-only static text comparison; production defaults are unchanged.\ncost-static-text = [\"update-metrics\"]\nupdate-metrics = []\n# Optional path diagnostics; strict rejection of ignored modifiers is opt-in.\ndiagnostics = []\nstrict-properties = []\ninput-keypad = [\"rs_lvgl/input-keypad\"]\ninput-gridnav = [\"input-keypad\", \"rs_lvgl_sys/gridnav\"]\n# Host acceptance harness; requires the dedicated BUILTIN allocator config.\n# This does not select an allocator or change production defaults.\nleak-check = [\n    \"alloc\", \"components\", \"widgets-all\", \"fonts-vendored\", \"input-gridnav\",\n    \"widget-qrcode\", \"widget-barcode\", \"widget-gif\", \"widget-lottie\",\n    \"widget-ime-pinyin\", \"font-cjk-16\",\n]\n"
     },
@@ -142,7 +142,7 @@
       "path": "rs_lvgl_ui/Cargo.toml",
       "line": 112,
       "endLine": 119,
-      "fileSha256": "d8b803511b3c2e67d4ff5b55962434bd47712d96295cae4d1e99f471f9db3eab",
+      "fileSha256": "d7ee0d4ca58b75e0d716aebe49cdc93331a262e9a0fdb8240d8cfccd3076510b",
       "excerptSha256": "225219f5ff5bf1c8b8b0a36123d04a497fc24a23ae534392918759b55630e7a8",
       "excerpt": "# Optional extensions are separate from widgets-all to preserve defaults.\nwidget-qrcode = [\"rs_lvgl_sys/widget-qrcode\"]\nwidget-barcode = [\"rs_lvgl_sys/widget-barcode\"]\nwidget-gif = [\"rs_lvgl_sys/widget-gif\"]\nwidget-lottie = [\"rs_lvgl_sys/widget-lottie\"]\nwidget-ime-pinyin = [\"rs_lvgl_sys/widget-ime-pinyin\", \"widget-keyboard\"]\nfont-cjk-14 = [\"rs_lvgl_sys/font-cjk-14\"]\nfont-cjk-16 = [\"rs_lvgl_sys/font-cjk-16\"]\n"
     },
