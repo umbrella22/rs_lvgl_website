@@ -1,6 +1,6 @@
 ---
 title: Debug with EmbedScope
-description: Run the rs_lvgl 0.8.1 and EmbedScope 0.6 reference application and inspect a brightness slider’s input outcome and completed frame.
+description: Run the rs_lvgl 0.13.0 and EmbedScope 0.6 reference application and inspect a brightness slider’s input outcome and completed frame.
 ---
 
 # Debug with EmbedScope
@@ -24,7 +24,7 @@ A device continues running its installed image after a feature-disabled build. I
 
 ## Run the native integration example
 
-The `rs_lvgl` 0.8.1 and EmbedScope 0.6.0 example renders a counter and a brightness
+The `rs_lvgl` 0.13.0 and EmbedScope 0.6.0 example renders a counter and a brightness
 slider into a 320 × 240 LVGL memory display. Inspector shows the RGB888 flush
 output. [Reference application](https://github.com/umbrella22/rs_lvgl/tree/main/examples/embedscope)
 
@@ -74,7 +74,7 @@ escope-lvgl = { version = "0.6.0", default-features = false, optional = true }
 
 Keep the application's existing `rs_lvgl_ui` dependency/configuration. Gate the diagnostic modules, initialization, buffers, log fan-out and transport behind `#[cfg(feature = "embedscope")]`. Selecting dependencies makes APIs available; the application still implements Backend and byte transport.
 
-`escope-lvgl 0.6/native` for `NativeTree` requires the `rs_lvgl_sys` 0.8 provider. With the rs_lvgl 0.13.0 checkout, keep `escope-lvgl` default features disabled and supply an application `TreeSource`, as the reference application does. This preserves one native provider, source and configuration.
+`escope-lvgl 0.6/native` for `NativeTree` requires the `rs_lvgl_sys` 0.8 provider. With rs_lvgl 0.13.0, keep `escope-lvgl` default features disabled and supply an application `TreeSource`, as the reference application does. This preserves one native provider, source and configuration.
 
 These related switches have distinct purposes:
 

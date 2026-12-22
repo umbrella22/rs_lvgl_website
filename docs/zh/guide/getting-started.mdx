@@ -1,6 +1,6 @@
 ---
 title: 快速开始
-description: 从源码添加 rs_lvgl 和 rs_lvgl_ui，检查构建环境，再将 LVGL 接入自己的 Rust 嵌入式项目。
+description: 从 crates.io 添加 rs_lvgl 和 rs_lvgl_ui，检查构建环境，再将 LVGL 接入自己的 Rust 嵌入式项目。
 ---
 
 import { Steps } from '@rspress/core/theme';
@@ -9,7 +9,7 @@ import { GuideLinks } from '../../../components/GuideLinks';
 
 # 快速开始
 
-`rs_lvgl` 为 Rust 嵌入式应用提供 LVGL 控件、显示和输入接口。这一页从源码添加依赖，在开发机上确认构建环境，再接入设备的驱动与时钟。
+`rs_lvgl` 为 Rust 嵌入式应用提供 LVGL 控件、显示和输入接口。这一页从 crates.io 添加依赖，在开发机上确认构建环境，再接入设备的驱动与时钟。
 
 想先看看控件的效果，可以打开[组件预览](../studio.mdx)，直接操作开关、滑块和其他控件。
 
@@ -48,15 +48,13 @@ SDL2 仅用于桌面窗口，安装步骤见[运行示例](./examples.mdx)。启
 ### 创建项目并添加依赖
 
 ```sh
-git clone https://github.com/umbrella22/rs_lvgl.git
-git -C rs_lvgl switch --detach 6bf7d25adc5d9326a968cc12124eafd952906d22
 cargo new my-display
 cd my-display
-cargo add --path ../rs_lvgl/rs_lvgl --no-default-features --features alloc
-cargo add --path ../rs_lvgl/rs_lvgl_ui
+cargo add rs_lvgl@0.13.0 --no-default-features --features alloc
+cargo add rs_lvgl_ui@0.13.0
 ```
 
-本指南使用 0.13.0 源码，以上命令无需等待 crates.io 发版。已有项目可以跳过创建步骤，按实际目录调整相对路径。所有直接依赖的 rs_lvgl 系列 crate 应来自同一份源码。从 0.9 升级请参阅[迁移指南](https://github.com/umbrella22/rs_lvgl/blob/6bf7d25adc5d9326a968cc12124eafd952906d22/docs/ui-api-migration.md)。
+已有项目可以在项目目录里执行两条 `cargo add` 命令。从 0.9 升级时，请同步更新直接依赖的 rs_lvgl 系列 crate，详见[迁移指南](./ui-api-migration.md)。
 
 ### 检查构建环境
 

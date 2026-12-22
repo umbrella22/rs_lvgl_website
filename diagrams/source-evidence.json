@@ -338,18 +338,25 @@
     }
   },
   "review": {
-    "release": "0.7.0",
-    "sourceCommit": "79f25870747aa9b0d7a95794a237d51f7746b915",
+    "release": "0.13.0",
+    "sourceCommit": "3252293928e12da3e0305ee76a731046b28c5370",
     "updatedReferences": [
       "drain",
       "descriptor",
       "alias",
       "handlers",
+      "config",
+      "target",
+      "bindgen",
+      "native",
+      "metadata",
+      "codegen",
       "features",
       "extensions",
+      "layout",
       "exports",
       "suppress-write"
     ],
-    "result": "The diagrams retain their App/View/Ui, message, build and additive-feature claims. Source ranges include the new flow, range handler and gated exports; diagram content and rendering are unchanged."
+    "result": "The build diagrams require linked target bindings. The data model shows optional pending handlers. The message flow and capability diagrams retain their verified source claims."
   }
 }

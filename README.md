@@ -10,7 +10,7 @@ matching translation.
 ## Build from a clean checkout
 
 This repository publishes its own GitHub Pages site at `/rs_lvgl_website/`.
-The `source/` submodule pins rs_lvgl 0.13.0 (source revision `6bf7d25`), vendored LVGL, native configuration and
+The `source/` submodule pins rs_lvgl 0.13.0 (`v0.13.0`), vendored LVGL, native configuration and
 desktop studio used by the browser consumers. Builds use that revision without
 requiring a separate library checkout next to this repository.
 

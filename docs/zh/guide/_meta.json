@@ -83,6 +83,6 @@
   {
     "type": "file",
     "name": "ui-api-migration",
-    "label": "UI 0.13.0 迁移"
+    "label": "UI 0.13 迁移"
   }
 ]

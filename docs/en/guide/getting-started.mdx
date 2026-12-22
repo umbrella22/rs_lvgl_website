@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Add rs_lvgl and rs_lvgl_ui from source, check your build environment, and connect LVGL to your embedded Rust project.
+description: Add rs_lvgl and rs_lvgl_ui from crates.io, check your build environment, and connect LVGL to your embedded Rust project.
 ---
 
 import { Steps } from '@rspress/core/theme';
@@ -9,7 +9,7 @@ import { GuideLinks } from '../../../components/GuideLinks';
 
 # Getting started
 
-`rs_lvgl` provides LVGL widgets, display and input APIs for embedded Rust applications. This page adds local path dependencies and checks your development machine's build environment before you connect your device's drivers and clock.
+`rs_lvgl` provides LVGL widgets, display and input APIs for embedded Rust applications. This page adds crates.io dependencies and checks your development machine's build environment before you connect your device's drivers and clock.
 
 To try the widgets first, open the [component preview](../studio.mdx) and interact with switches, sliders and other controls.
 
@@ -48,15 +48,13 @@ SDL2 is only needed for desktop windows; its setup is covered in [Run examples](
 ### Create a project and add dependencies
 
 ```sh
-git clone https://github.com/umbrella22/rs_lvgl.git
-git -C rs_lvgl switch --detach 6bf7d25adc5d9326a968cc12124eafd952906d22
 cargo new my-display
 cd my-display
-cargo add --path ../rs_lvgl/rs_lvgl --no-default-features --features alloc
-cargo add --path ../rs_lvgl/rs_lvgl_ui
+cargo add rs_lvgl@0.13.0 --no-default-features --features alloc
+cargo add rs_lvgl_ui@0.13.0
 ```
 
-These commands use the 0.13.0 source revision without requiring a crates.io release. For an existing project, skip project creation and adjust both relative paths. Use the same checkout for every direct rs_lvgl dependency. See the [migration guide](https://github.com/umbrella22/rs_lvgl/blob/6bf7d25adc5d9326a968cc12124eafd952906d22/docs/ui-api-migration.md) when upgrading from 0.9.
+For an existing application, run both `cargo add` commands in its project directory. When upgrading from 0.9, update all direct rs_lvgl dependencies together and follow the [migration guide](./ui-api-migration.md).
 
 ### Check the build environment
 

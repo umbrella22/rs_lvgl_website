@@ -5,7 +5,7 @@ description: Use lazy children, semantic events, typed widget construction, comp
 
 # Composition and controlled forms
 
-Use the [source checkout](./getting-started.mdx) for `rs_lvgl_ui` 0.13.0 and enable the form’s widget features. The conditional children, semantic callbacks, slots, typed constructors and bindings here require the native Rust compiler. The online Playground supports a subset of Rust.
+Use the [installation guide](./getting-started.mdx) for `rs_lvgl_ui` 0.13.0 and enable the form’s widget features. The conditional children, semantic callbacks, slots, typed constructors and bindings here require the native Rust compiler. The online Playground supports a subset of Rust.
 
 ## Compose children in ordinary Rust
 
