@@ -15,9 +15,7 @@ Device integration has two parts: selecting the LVGL configuration at build time
 ## Register display, input and timing
 
 The application handles the runtime loop. `rs_lvgl_ui` never registers a display,
-input device, timer or RTOS task. LVGL initialization is automatic through the
-`ctor` hook by default; builds using `no-autoinit` must call
-`rs_lvgl::init()` before any other LVGL call.
+input device, timer or RTOS task. Once the clock and heap are ready, call `rs_lvgl::init()` before any other LVGL operation on every platform.
 
 ### Register a display
 
@@ -97,7 +95,7 @@ clean up while an alias remains.
 ## Choose the LVGL configuration
 
 Without application inputs, the build reads
-[`vendor/include-9.6/lv_conf.h`](https://github.com/umbrella22/rs_lvgl/blob/v0.7.0/rs_lvgl_sys/vendor/include-9.6/lv_conf.h)
+[`vendor/include-9.6/lv_conf.h`](https://github.com/umbrella22/rs_lvgl/blob/v0.13.0/rs_lvgl_sys/vendor/include-9.6/lv_conf.h)
 and writes a patched copy under `OUT_DIR/conf` when Cargo features change the
 selection. The checked-in header is never rewritten. The default header uses the
 CLIB allocator, leaves SDL and logging off, and enables the core widget set with
@@ -112,7 +110,7 @@ Setting `LVGL_CONFIG_PATH` makes the application header authoritative: it is
 included in place and compiled as the LVGL configuration. Cargo widget and font features no
 longer patch it. Every explicitly requested capability must already be enabled
 in the effective macros, otherwise the build stops with a configuration
-conflict. `minimal-config` has no effect on an application header.
+conflict.
 
 Application headers are tracked together with their quoted includes. Changing a
 numeric expression, an included settings file or an `#undef`/`#define` pair
@@ -261,12 +259,7 @@ The native toolchain needs a C compiler and libclang. SDL2 is additional and is
 required only by the `sdl` feature; the Lottie extension additionally needs a
 C++14 compiler and runtime.
 
-`rs_lvgl_sys` is both a normal and a build dependency of `rs_lvgl`. The wrapper
-generator reads `DEP_LVGL_BINDINGS`, `DEP_LVGL_WIDGETS` and
-`DEP_LVGL_OPTIONAL_WIDGETS` from the normal dependency that is actually linked;
-if `DEP_LVGL_BINDINGS` is absent it falls back to
-`rs_lvgl_sys::_bindgen_raw_src()` from the build-dependency copy. It does not
-scan another target directory for a host build artifact.
+The linked target dependency `rs_lvgl_sys` supplies `DEP_LVGL_BINDINGS`, `DEP_LVGL_WIDGETS`, `DEP_LVGL_OPTIONAL_WIDGETS` and `DEP_LVGL_LAYOUTS`. Missing metadata stops wrapper generation. Check the linked dependency and its configuration before rebuilding.
 
 ## Single provider
 

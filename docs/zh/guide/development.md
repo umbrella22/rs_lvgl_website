@@ -4,7 +4,7 @@ description: 构建并测试工作区，维护生成器、原生配置、双语�
 ---
 
 
-从 0.6.0 升级到 0.7.0 的修改见 [UI 0.7.0 迁移](./ui-api-migration.md)。
+从 0.6.0 升级到 0.13.0 的修改见 [UI 0.13 迁移](./ui-api-migration.md)。
 # 参与开发
 
 修改 Rust 封装、原生配置或文档时，从对应目录开始。下面列出代码生成的位置、各层检查命令，以及文档示例的更新方式。
@@ -43,15 +43,15 @@ rs_lvgl/src/widgets/mod.rs
 
 `rs_lvgl_sys` 读取 `vendor/include-9.6/lv_conf.h` 或应用提供的头文件，把修改后的副本写入 `OUT_DIR`，编译 C 与可选的 ThorVG 源码，并运行 bindgen。它通过 Cargo 元数据发布绑定路径、已启用控件、可选控件清单与已启用字体。该 crate 声明了 `links = "lvgl"`，因此这些输出以 `DEP_LVGL_BINDINGS`、`DEP_LVGL_WIDGETS`、`DEP_LVGL_OPTIONAL_WIDGETS` 与 `DEP_LVGL_FONTS` 的形式提供给依赖方。
 
-`rs_lvgl/build.rs` 从被链接的依赖读取 `DEP_LVGL_BINDINGS`，再调用 `rs_lvgl_codegen` 生成封装。缺少该元数据时，它回退到 `rs_lvgl_sys::_bindgen_raw_src()`。这一区分很重要：`rs_lvgl_sys` 同时是普通依赖和构建依赖，构建依赖副本可能启用不同特性（包括 `minimal-config`），从而看到不同的控件集合。不要从任意宿主产物生成，也不要在 `target/` 中扫描绑定。
+`rs_lvgl/build.rs` 只读取目标依赖提供的 `DEP_LVGL_BINDINGS` 和能力元数据，再调用 `rs_lvgl_codegen`。缺少必要元数据时构建停止。未生成的签名列在 `OUT_DIR/omitted-methods.txt`。
 
 生成的 `bindings.rs` 与 `generated.rs` 属于 `OUT_DIR`。需要修改时应改 C 输入、配置或生成器；生成的接收裸指针的 API 保留 `unsafe` 边界。
 
-`rs_lvgl_ui` 在 `rs_lvgl` 之上增加手写的声明式层。它通过自身的追加特性选择控件与字体，以 `default-features = false` 依赖 `rs_lvgl`，并向 `rs_lvgl_sys` 请求 `minimal-config`，使未启用的控件不进入原生库。
+`rs_lvgl_ui` 关闭底层依赖的默认特性，通过自己的控件和字体特性选择原生能力。
 
 ## 配置与特性选择
 
-没有应用输入时，随仓库提供的配置是权威来源，`widget-*`/`font-*` 特性追加能力。启用 `minimal-config` 后，未启用的控件与 Montserrat 字号默认关闭；slider 依赖 bar、keyboard 依赖 buttonmatrix 等原生依赖会自动补齐。
+内置配置按依赖图中所有请求的合集启用预设、控件和字体。构建会补齐 slider 所需的 bar、keyboard 所需的 buttonmatrix 等原生依赖。
 
 应用可以通过 `LVGL_CONFIG_PATH` 提供自己的头文件。该头文件是权威来源，不会被修补；请求的 Cargo 能力必须已在其中启用，否则构建失败。`LVGL_EXTRA_C_DIR`、`LVGL_EXTRA_HEADERS` 与 `LVGL_CFLAGS` 扩展 C 与 bindgen 输入。输入契约见[接入设备](./native-integration.mdx)，选择模型见[特性](./features.mdx)。
 
@@ -59,12 +59,9 @@ rs_lvgl/src/widgets/mod.rs
 
 ## CI 验证
 
-`.github/workflows/rust.yml` 包含四个任务。工作区构建与测试任务运行在 Ubuntu 24.04 和 macOS 15 上；UI、原生契约与堆任务运行在 Ubuntu 24.04 上。
-
-本仓库忽略 `Cargo.lock`。CI 先解析锁文件，之后所有 Cargo 命令都传入 `--locked`：
+工作区和独立 EmbedScope 示例均提交 `Cargo.lock`。下列命令使用与 [CI](https://github.com/umbrella22/rs_lvgl/blob/main/.github/workflows/rust.yml) 相同的锁定依赖。
 
 ```sh
-cargo generate-lockfile
 cargo build --workspace --locked
 cargo test --workspace --locked -- --test-threads=1
 cargo check -p rs_lvgl_ui --locked --examples --features showcase,rust_timer
@@ -81,7 +78,7 @@ python3 scripts/render-studio.py --locked --artifacts target/studio-audit
 python3 scripts/check-ui-api.py --locked --artifacts target/ui-api-audit
 cargo test -p rs_lvgl_ui --locked --no-default-features --features alloc,components -- --test-threads=1
 cargo check -p rs_lvgl_ui --locked --no-default-features --lib
-cargo check -p rs_lvgl_ui --locked --no-default-features --features alloc,no-autoinit --lib
+cargo check -p rs_lvgl_ui --locked --no-default-features --features alloc --lib
 for capability in input-keypad input-gridnav widget-canvas widget-qrcode widget-barcode widget-gif widget-lottie widget-ime-pinyin font-cjk-14 font-cjk-16; do
   cargo check -p rs_lvgl_ui --locked --no-default-features --features "alloc,$capability" --lib
 done
@@ -166,7 +163,7 @@ python3 scripts/install-skills.py --dest ~/.agents/skills
 python3 scripts/install-skills.py --dest ../application/.agents/skills --skill rs-lvgl-ui
 ```
 
-安装脚本拒绝覆盖已存在的 skill 目录。CI 通过 `scripts/check-skills.py` 校验打包后的 skill；发现与维护方式见 [AI 开发 skill](https://github.com/umbrella22/rs_lvgl/blob/v0.7.0/docs/ai-skills.md)。
+安装脚本拒绝覆盖已存在的 skill 目录。CI 通过 `scripts/check-skills.py` 校验打包后的 skill；发现与维护方式见 [AI 开发 skill](https://github.com/umbrella22/rs_lvgl/blob/v0.13.0/docs/ai-skills.md)。
 
 ## 宿主测试与目标限制
 
@@ -174,6 +171,6 @@ python3 scripts/install-skills.py --dest ../application/.agents/skills --skill r
 
 ## 组合与原生检查
 
-[组合与受控表单](./composition.md)说明 0.7.0 的条件子节点、语义事件、typed 构造、插槽与显式绑定。通过 `npm run check-development-ui -- --source ./source` 验证网站固定的库源码；开发时可用 `--source ../lv_binding_rust` 选择本地库。常规构建与浏览器运行时使用固定的 `source/`。
+[组合与受控表单](./composition.md)说明 0.13.0 的条件子节点、语义事件、typed 构造、插槽与显式绑定。通过 `npm run check-development-ui -- --source ./source` 验证网站固定的库源码；开发时可用 `--source ../lv_binding_rust` 选择本地库。常规构建与浏览器运行时使用固定的 `source/`。
 
 sys 构建根据生效的目标宏发布 `DEP_LVGL_LAYOUTS`，使手写包装分别遵循 Flex/Grid 是否可用。在库根目录运行 `python3 scripts/check-layout-config.py --locked` 可检查四种组合的真实消费者。声明式 UI 需要其支持的布局配置。

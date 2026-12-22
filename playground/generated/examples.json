@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "nativeIdentity": "eb28a7e93082c382e4b9f39c2c48bd1b91ecbb4ad3c33ca82daf2ac9cc06a3da",
+  "nativeIdentity": "dd05c2a2e6f6696185d94c703f9c7e62fb239659fd680a841fe0749d7dc31cc6",
   "renderer": "rs_lvgl_ui::Ui::snapshot / LVGL 9.6",
   "viewport": {
     "width": 640,

@@ -476,7 +476,7 @@ pub fn materialize(
                 let Value::Style(style) = &a[0] else {
                     return Err(wrong(s, "Style"));
                 };
-                view.style(**style)
+                view.style(style.as_ref().clone())
             }
             "child" => view.child(child(&a[0], s, keys, budget)?),
             "children" => view.children(children(&a[0], s, keys, budget)?),

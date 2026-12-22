@@ -4,7 +4,7 @@
   "meta": {
     "title": "One target configuration connects C and Rust",
     "locale": "en",
-    "output": ".archify/dataflow-build-path-en-0.4.0-20261105/build-path.html",
+    "output": ".archify/dataflow-build-path-en-20261222-170905/build-path.html",
     "quality_profile": "showcase"
   },
   "stages": [
@@ -210,7 +210,7 @@
       "title": "Use the linked provider",
       "items": [
         "rs_lvgl/build.rs reads DEP_LVGL_BINDINGS and capability metadata before writing generated.rs.",
-        "Only missing BINDINGS metadata selects the build-dependency bindings. The platform still supplies display, input and timing."
+        "Missing target bindings stop the build. The platform supplies display, input and timing."
       ]
     }
   ]

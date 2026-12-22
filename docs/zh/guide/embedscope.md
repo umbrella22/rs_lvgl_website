@@ -1,6 +1,6 @@
 ---
 title: 使用 EmbedScope 调试
-description: 运行 rs_lvgl 0.8 与 EmbedScope 0.6 示例，在 Inspector 中检查亮度滑块的输入结果和已完成帧。
+description: 运行 rs_lvgl 0.8.1 与 EmbedScope 0.6 示例，在 Inspector 中检查亮度滑块的输入结果和已完成帧。
 ---
 
 # 使用 EmbedScope 调试
@@ -24,12 +24,12 @@ description: 运行 rs_lvgl 0.8 与 EmbedScope 0.6 示例，在 Inspector 中检
 
 ## 先运行原生接入示例
 
-示例应用使用 rs_lvgl 0.8 和 EmbedScope 0.6.0，在 320 × 240 的 LVGL 内存显示上绘制计数器和亮度滑块。Inspector 显示实际刷新的 RGB888 画面。[接入示例](https://github.com/umbrella22/rs_lvgl/tree/v0.8.1/examples/embedscope)
+示例应用使用 rs_lvgl 0.8.1 和 EmbedScope 0.6.0，在 320 × 240 的 LVGL 内存显示上绘制计数器和亮度滑块。Inspector 显示实际刷新的 RGB888 画面。[接入示例](https://github.com/umbrella22/rs_lvgl/tree/main/examples/embedscope)
 
 下载 [EmbedScope 0.6.0](https://github.com/umbrella22/EmbedScope/releases/tag/v0.6.0) 的 CLI 和 Inspector。构建示例需要 Rust、原生 C 编译器和 libclang。在 rs_lvgl 仓库根目录执行以下命令。
 
 ```sh
-cargo run --manifest-path examples/embedscope/Cargo.toml --features embedscope
+cargo run --locked --manifest-path examples/embedscope/Cargo.toml --features embedscope
 ```
 
 默认端点为 `tcp://127.0.0.1:9338`。对象树会给出 `settings.increment` 和 `action:settings.brightness` 的当前像素坐标。每次截图使用新的文件名。
@@ -40,7 +40,7 @@ escope -d tcp://127.0.0.1:9338 --json ui tree
 escope -d tcp://127.0.0.1:9338 display capture settings.png
 ```
 
-CLI 退出后，在 Inspector 0.6 中连接同一个地址。开启**发送点击**，点击亮度滑块中部。**最近观测到的操作**会显示结果，预览像素匹配时还会显示已完成帧的编号。拒绝输入和预览未确认的场景可通过示例参数复现。[复现步骤](https://github.com/umbrella22/rs_lvgl/blob/v0.8.1/examples/embedscope/README.md#reproduce-slider-outcomes)
+CLI 退出后，在 Inspector 0.6 中连接同一个地址。开启**发送点击**，点击亮度滑块中部。**最近观测到的操作**会显示结果，预览像素匹配时还会显示已完成帧的编号。拒绝输入和预览未确认的场景可通过示例参数复现。[复现步骤](https://github.com/umbrella22/rs_lvgl/blob/main/examples/embedscope/README.md#reproduce-slider-outcomes)
 
 ## 在应用中保留一个明确开关
 
@@ -64,7 +64,7 @@ escope-lvgl = { version = "0.6.0", default-features = false, optional = true }
 
 应用仍需正常依赖和配置 `rs_lvgl_ui`。把诊断模块、初始化、缓冲、日志 fan-out 和传输入口放在 `#[cfg(feature = "embedscope")]` 后。启用依赖只提供接口，应用还需要实现 Backend 与字节传输。
 
-`escope-lvgl 0.6/native` 使用 `rs_lvgl_sys` 0.8。启用 `NativeTree` 时，应用和适配器使用同一个 provider、依赖来源和配置。
+`escope-lvgl 0.6/native` 的 `NativeTree` 依赖 `rs_lvgl_sys` 0.8。接入 rs_lvgl 0.13.0 源码时，请沿用示例的配置，关闭 `escope-lvgl` 的默认 feature，并由应用提供 `TreeSource`，确保只有一个原生 provider、依赖来源和配置。
 
 几个相关开关的职责不同：
 
@@ -108,7 +108,7 @@ cargo fw
 对原生示例执行：
 
 ```sh
-cargo build --manifest-path examples/embedscope/Cargo.toml --release
+cargo build --locked --manifest-path examples/embedscope/Cargo.toml --release
 cargo tree --manifest-path examples/embedscope/Cargo.toml --edges normal,build
 ```
 

@@ -8,7 +8,12 @@ export const wasmFiles = ["studio.mjs", "studio.wasm"];
 export async function wasmInputs() {
   const result = await runProcess("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { cwd: libraryRoot });
   if (result.code) throw new Error(result.stderr);
-  const names = result.stdout.split("\0").filter((name) =>
+  // An in-progress library migration may have removed tracked modules.
+  // Match the working tree without masking read failures on live inputs.
+  const removed = await runProcess("git", ["ls-files", "--deleted", "-z"], { cwd: libraryRoot });
+  if (removed.code) throw new Error(removed.stderr);
+  const deleted = new Set(removed.stdout.split("\0"));
+  const names = result.stdout.split("\0").filter((name) => !deleted.has(name)).filter((name) =>
     (/^rs_lvgl(?:_sys|_ui|_codegen)?\//.test(name) && !/\/(?:tests|examples)\//.test(name) && /\.(?:rs|c|h|cpp|hpp|toml)$/.test(name)) ||
     /^rs_lvgl_ui\/examples\/(?:studio\.rs|studio\/(?!audit\.rs).*\.rs|assets\/)/.test(name),
   );

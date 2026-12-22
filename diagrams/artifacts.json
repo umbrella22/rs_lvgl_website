@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generator": "archify 3.1.0",
-  "evidenceSha256": "1c1e409ce2ca88fa590428b388500bdbca7894b08c2164ba260d61e0e62d8709",
+  "generator": "archify",
+  "evidenceSha256": "5ffb64611279437d5439f9350bfb59b738b0f83d7666b44e4fa2ce087769c5bb",
   "figures": [
     {
       "id": "data-model",
@@ -12,10 +12,10 @@
         989,
         446
       ],
-      "candidateSha256": "cf94b3f23d1dd73c30e37d0da5ff851601a4eccf48b28e7f9d182a0f4acc1373",
-      "archifyHtmlSha256": "cdac414364de9b4fd0043f7573d4d180b46677b29d9cc6900ec9b8ffae68915a",
-      "normalizedArchifyHtmlSha256": "00a91f51256e28c6f23d733b24f51b4e14e199c81ca8c66edf103295917f7965",
-      "htmlSha256": "4e22655220e07b7925dbb0216c7e36c01e9689c9b7f2a5f27871bc7d8af5e2b2",
+      "candidateSha256": "835f5995883a51e21d5f20f4b03e15691a04ea01eac2cc814050be1a61200501",
+      "archifyHtmlSha256": "dc63b18cf3e8a5a7ed1a19bcfcd1e12dece3ba38fe100db708c40fd5b03fd972",
+      "normalizedArchifyHtmlSha256": "a93bc6c039fdad881b7f441b47b7c9e6d4646fcf66f0e9106c6ec2273b7b2b45",
+      "htmlSha256": "60551ae70b0e819175ac6d893e19aa428105e741599d84c7ee4a39edbfd079ed",
       "gates": {
         "validate": "pass",
         "deliver": "pass",
@@ -49,13 +49,13 @@
       "type": "dataflow",
       "title": "一份目标配置，连接 C 与 Rust",
       "viewBox": [
-        1068,
+        1098,
         740
       ],
-      "candidateSha256": "d6c1f8be0d0a474fc24e8116f47ac436b7395351863f214cc18c478dec3ef7c0",
-      "archifyHtmlSha256": "27f4eb6ff1155f336e8cb87b9d656483e5299ff3d2d1fa6403bb2a7a8d5b365f",
-      "normalizedArchifyHtmlSha256": "3f71b09e7e6b2be616693d9319f34358234fc3749ebcb2297c7024a855777c75",
-      "htmlSha256": "2cd9fc8ba3e2bed2d68c22e30de35f33336c88427770daee1d6458b2d6548f26",
+      "candidateSha256": "e9ff1ebafee69b4514da24d542e8856fa14d315ddb9f1cb373ead55e39f99c02",
+      "archifyHtmlSha256": "b82bb0f8a617930aabccf81ac6f33fe7f3eb7cee91f619ed3c8a190bcd03dce3",
+      "normalizedArchifyHtmlSha256": "fa8db8cdfb927e22ebaf59dc23617382a8ac5a7e34686992a5e1bd347a37036d",
+      "htmlSha256": "fba14b58fc370b15fb3fab6f289f8556ec8504c93c57feebfc34ef267a0d5d59",
       "gates": {
         "validate": "pass",
         "deliver": "pass",
@@ -92,10 +92,10 @@
         989,
         446
       ],
-      "candidateSha256": "aeb3ae5fd2f90bbf3fcb132ed4b2388f3af6f36865f824b9785248445d070ddd",
-      "archifyHtmlSha256": "c65f14f89feaf22027c26d781473491c0955ea505309d6e92312d7f17813c511",
-      "normalizedArchifyHtmlSha256": "7904b2fc1d86e6a04c872557ec665e6f8fce825e53b7796b1e75e7d3839336cd",
-      "htmlSha256": "08bf2ffb410da7bfb93d9a1c94918a585919e1c269c5cc64d4e96539bc818c5f",
+      "candidateSha256": "a8bcef05126b72335ad7597f75b64b9e73b080f5262dcc6d4b3bb68048411a1e",
+      "archifyHtmlSha256": "c6555ef8d613b8f0893c2948e7a14778b193d168a38417da657384a3c2c6b9d3",
+      "normalizedArchifyHtmlSha256": "3c157ed4fe30ad2ea8b3f5ce82832e5b18fd1b186707ffe8768e70f9732d6e52",
+      "htmlSha256": "a8e32a487654394346612e0ae5160c87ea4fcd9a0b8bfe659f1a0997522ad6a3",
       "gates": {
         "validate": "pass",
         "deliver": "pass",
@@ -129,13 +129,13 @@
       "type": "dataflow",
       "title": "One target configuration connects C and Rust",
       "viewBox": [
-        1068,
+        1198,
         740
       ],
-      "candidateSha256": "30b2c91cdf3c6031d7543f7f3d4c32f22993c01c195717bdfba89eb67d40787d",
-      "archifyHtmlSha256": "e5ae8e7ae35a96b7cc2bbd6a1204b063ebcb8bd5c8e2851e7baad899a0bbf405",
-      "normalizedArchifyHtmlSha256": "7b6e2a4c5e78ea7d9a1bf3d4ae343b9b17e5f7656e6a897831543f1dc94bfc10",
-      "htmlSha256": "009f2173bd4fcdf8eba1260e9f5bd2fe37b2e70c737ceb53142f3020364ab759",
+      "candidateSha256": "c6ef03c64437ffbb043d601cea56e53bffe88d385e78a410eae3951185513d59",
+      "archifyHtmlSha256": "40838af63001ad3a0017871deea12d8d678d591a2f073c1b7cc2cc9c15b56e38",
+      "normalizedArchifyHtmlSha256": "478ce5a7a4460cabcf217398fe4c62ba7d791e0e4d2f2f30240c956fb031d0b3",
+      "htmlSha256": "e41a491ecd7368bd002de7968dc3dee5bb004048f1e82619f12516d432b9d7db",
       "gates": {
         "validate": "pass",
         "deliver": "pass",

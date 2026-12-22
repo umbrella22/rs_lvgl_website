@@ -43,5 +43,5 @@ for (const item of pending) {
   await fs.mkdir(path.dirname(item.destination), { recursive: true });
   await fs.writeFile(item.destination, item.html);
 }
-await fs.writeFile(sourceInputPath('website/diagrams/artifacts.json'), `${JSON.stringify({ schemaVersion: 1, generator: 'archify 3.1.0', evidenceSha256: sha256(JSON.stringify(evidence)), figures }, null, 2)}\n`);
+await fs.writeFile(sourceInputPath('website/diagrams/artifacts.json'), `${JSON.stringify({ schemaVersion: 1, generator: 'archify', evidenceSha256: sha256(JSON.stringify(evidence)), figures }, null, 2)}\n`);
 console.log(`Synchronized ${figures.length} verified diagrams.`);

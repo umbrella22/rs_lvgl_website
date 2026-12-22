@@ -4,7 +4,7 @@
   "meta": {
     "title": "状态、操作与视图的分工",
     "locale": "zh-CN",
-    "output": ".archify/class-data-model-zh-0.4.0-20261105/data-model.html",
+    "output": ".archify/class-data-model-zh-20261222-170905/data-model.html",
     "quality_profile": "showcase"
   },
   "layout": {
@@ -106,7 +106,7 @@
         },
         {
           "name": "handlers",
-          "type": "HandlerSet<M>"
+          "type": "Option<Pending<M>>"
         }
       ]
     },

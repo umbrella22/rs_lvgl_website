@@ -15,8 +15,7 @@ import { GuideLinks } from '../../../components/GuideLinks';
 ## 注册显示、输入与时钟
 
 运行时循环由应用负责。`rs_lvgl_ui` 从不注册显示、输入设备、定时器或 RTOS
-任务。默认通过 `ctor` 钩子自动初始化 LVGL；使用 `no-autoinit` 的构建必须
-在任何其他 LVGL 调用之前执行 `rs_lvgl::init()`。
+任务。所有平台都要在时钟和堆就绪后、其他 LVGL 调用之前执行 `rs_lvgl::init()`。
 
 ### 注册显示
 
@@ -88,7 +87,7 @@ let display = rs_lvgl::Display::register::<_, { 320 * 240 }>(320, 240, |refresh|
 ## 选择 LVGL 配置
 
 没有应用输入时，构建读取
-[`vendor/include-9.6/lv_conf.h`](https://github.com/umbrella22/rs_lvgl/blob/v0.7.0/rs_lvgl_sys/vendor/include-9.6/lv_conf.h)，
+[`vendor/include-9.6/lv_conf.h`](https://github.com/umbrella22/rs_lvgl/blob/v0.13.0/rs_lvgl_sys/vendor/include-9.6/lv_conf.h)，
 并在 Cargo feature 改变选择时把补丁副本写入 `OUT_DIR/conf`。仓库中的头文件
 不会被改写。默认头文件使用 CLIB 分配器，关闭 SDL 和日志，启用核心控件集以及
 Montserrat 12、14、16、28、48。可选媒体和输入扩展（QR、条码、GIF、Lottie、
@@ -99,8 +98,7 @@ Cargo feature 选择会改变默认头文件启用的能力，具体集合见[�
 
 设置 `LVGL_CONFIG_PATH` 会转移配置归属：应用头文件被原样 include，成为唯一
 依据。Cargo 的控件和字体 feature 不再修改它。每个显式请求的能力必须已经在
-生效宏中启用，否则构建会以配置冲突停止。`minimal-config` 对应用头文件没有
-作用。
+生效宏中启用，否则构建会以配置冲突停止。
 
 应用头文件及其引号 include 会被跟踪。修改数值表达式、被包含的设置文件，或
 `#undef`/`#define` 组合都会触发重新构建；bindgen 读取最终整数值，而不是
@@ -238,11 +236,7 @@ application lv_conf.h (optional) or vendored lv_conf.h
 原生工具链需要 C 编译器和 libclang。SDL2 是额外依赖，只由 `sdl` feature
 使用；Lottie 扩展还需要 C++14 编译器和运行时。
 
-在依赖图里，`rs_lvgl_sys` 同时是 `rs_lvgl` 的普通依赖和构建依赖。包装器
-生成器从实际链接的普通依赖读取 `DEP_LVGL_BINDINGS`、`DEP_LVGL_WIDGETS`
-和 `DEP_LVGL_OPTIONAL_WIDGETS`；缺少 `DEP_LVGL_BINDINGS` 时，它回退到
-构建依赖副本提供的 `rs_lvgl_sys::_bindgen_raw_src()`。生成器不会去其他
-目标目录里寻找主机侧的构建产物。
+`rs_lvgl_sys` 作为目标依赖提供 `DEP_LVGL_BINDINGS`、`DEP_LVGL_WIDGETS`、`DEP_LVGL_OPTIONAL_WIDGETS` 和 `DEP_LVGL_LAYOUTS`。缺少所需元数据时构建停止。请检查实际链接的依赖和配置，避免使用宿主机的绑定。
 
 ## 单一提供方
 

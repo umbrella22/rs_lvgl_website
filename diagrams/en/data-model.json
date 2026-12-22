@@ -4,7 +4,7 @@
   "meta": {
     "title": "State, actions and view ownership",
     "locale": "en",
-    "output": ".archify/class-data-model-en-0.4.0-20261105/data-model.html",
+    "output": ".archify/class-data-model-en-20261222-170905/data-model.html",
     "quality_profile": "showcase"
   },
   "layout": {
@@ -106,7 +106,7 @@
         },
         {
           "name": "handlers",
-          "type": "HandlerSet<M>"
+          "type": "Option<Pending<M>>"
         }
       ]
     },

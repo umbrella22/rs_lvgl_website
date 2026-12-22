@@ -1,4 +1,4 @@
-// rs_lvgl_ui 0.7.0 custom properties; native Rust compilation is required.
+// rs_lvgl_ui 0.13.0 custom properties; native Rust compilation is required.
 use core::ptr::NonNull;
 use rs_lvgl::{sys, NativeObject};
 use rs_lvgl_ui::prelude::*;

@@ -1,6 +1,6 @@
 ---
 title: 快速开始
-description: 从 crates.io 添加 rs_lvgl 和 rs_lvgl_ui，检查构建环境，再将 LVGL 接入自己的 Rust 嵌入式项目。
+description: 从源码添加 rs_lvgl 和 rs_lvgl_ui，检查构建环境，再将 LVGL 接入自己的 Rust 嵌入式项目。
 ---
 
 import { Steps } from '@rspress/core/theme';
@@ -9,7 +9,7 @@ import { GuideLinks } from '../../../components/GuideLinks';
 
 # 快速开始
 
-`rs_lvgl` 为 Rust 嵌入式应用提供 LVGL 控件、显示和输入接口。这一页从 crates.io 添加依赖，在开发机上确认构建环境，再接入设备的驱动与时钟。
+`rs_lvgl` 为 Rust 嵌入式应用提供 LVGL 控件、显示和输入接口。这一页从源码添加依赖，在开发机上确认构建环境，再接入设备的驱动与时钟。
 
 想先看看控件的效果，可以打开[组件预览](../studio.mdx)，直接操作开关、滑块和其他控件。
 
@@ -48,13 +48,15 @@ SDL2 仅用于桌面窗口，安装步骤见[运行示例](./examples.mdx)。启
 ### 创建项目并添加依赖
 
 ```sh
+git clone https://github.com/umbrella22/rs_lvgl.git
+git -C rs_lvgl switch --detach 6bf7d25adc5d9326a968cc12124eafd952906d22
 cargo new my-display
 cd my-display
-cargo add rs_lvgl@0.8.1 --no-default-features --features alloc
-cargo add rs_lvgl_ui@0.8.1
+cargo add --path ../rs_lvgl/rs_lvgl --no-default-features --features alloc
+cargo add --path ../rs_lvgl/rs_lvgl_ui
 ```
 
-已有项目可以直接在项目目录执行两条 `cargo add` 命令。这里使用 0.8 API，Cargo 会从 crates.io 解析对应版本并写入 `Cargo.toml`。
+本指南使用 0.13.0 源码，以上命令无需等待 crates.io 发版。已有项目可以跳过创建步骤，按实际目录调整相对路径。所有直接依赖的 rs_lvgl 系列 crate 应来自同一份源码。从 0.9 升级请参阅[迁移指南](https://github.com/umbrella22/rs_lvgl/blob/6bf7d25adc5d9326a968cc12124eafd952906d22/docs/ui-api-migration.md)。
 
 ### 检查构建环境
 
@@ -62,7 +64,7 @@ cargo add rs_lvgl_ui@0.8.1
 cargo check
 ```
 
-首次构建会编译 crate 内附的 LVGL 9.6 C 源码，并生成 Rust 绑定与控件封装。Cargo 负责下载和构建这些依赖，无需单独安装 LVGL。后续构建会在输入未变化时复用缓存。
+首次构建会编译 crate 内附的 LVGL 9.6.1 C 源码，并生成 Rust 绑定与控件封装。Cargo 负责下载和构建这些依赖，无需单独安装 LVGL。后续构建会在输入未变化时复用缓存。
 
 命令成功后，依赖与本机构建工具已就绪。要在设备屏幕上显示界面，还需配置目标工具链、分配器、显示驱动、输入和时钟，步骤见[接入设备](./native-integration.mdx)。
 
@@ -73,7 +75,7 @@ cargo check
 - [`rs_lvgl`](https://crates.io/crates/rs_lvgl) 提供控件、显示、输入和计时接口。直接管理 LVGL 控件的应用，添加这一个依赖即可。
 - [`rs_lvgl_ui`](https://crates.io/crates/rs_lvgl_ui) 在它之上提供状态驱动的界面：用视图描述当前状态，交给运行时更新控件。上面的安装命令包含这一层。
 
-`rs_lvgl_ui` 默认包含组合组件、常用控件和内附字体。可以按设备需求选择更小的[特性集合](./features.mdx)。不支持自动初始化的目标需启用 `no-autoinit`，并先调用 `rs_lvgl::init()`；界面挂载和更新见[挂载与更新](./ui-runtime.mdx)。
+`rs_lvgl_ui` 默认包含组合组件、常用控件和内附字体。可以按设备需求选择更小的[特性集合](./features.mdx)。所有平台均需在时钟和堆就绪后、创建显示前调用 `rs_lvgl::init()`；界面挂载和更新见[挂载与更新](./ui-runtime.mdx)。
 
 <details>
 <summary>什么时候需要 rs_lvgl_sys 和 rs_lvgl_codegen？</summary>

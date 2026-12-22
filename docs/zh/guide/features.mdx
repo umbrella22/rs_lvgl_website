@@ -38,13 +38,11 @@ features = [
 
 | Crate | 默认 feature | 结果 |
 | --- | --- | --- |
-| `rs_lvgl` | `embedded_graphics`、`drivers` | 手写控件、显示、输入和遗留兼容模块。单独使用时它不选择 `minimal-config`，因此内置的完整配置保持生效。 |
+| `rs_lvgl_sys` | `widgets-vendored`、`fonts-vendored` | 原生控件和字体预设。 |
+| `rs_lvgl` | `embedded_graphics`、`widgets-vendored`、`fonts-vendored` | 绘图集成以及两个原生预设。 |
 | `rs_lvgl_ui` | `alloc`、`components`、`widgets-all`、`fonts-vendored` | 声明式 UI、组合组件、核心类型化控件集，以及 Montserrat 12、16、28、48。 |
 
-`rs_lvgl_ui` 总会为它的依赖启用 `rs_lvgl_sys/minimal-config`。该 feature
-让内置头文件从较小的选择开始，而不是完整配置；`widgets-all` 再补回类型化
-控件，所以默认 UI 构建仍暴露核心集合。目标构建应关闭默认 feature，只选择
-实际使用的能力。
+要缩小构建体积，请对所有直接依赖关闭默认特性，再按需添加控件和字体。UI 通过自己的特性请求底层能力。任何依赖启用的预设都会合并到最终构建中。
 
 Montserrat 14 以及核心 object、label、button 类始终存在。
 `rs_lvgl_ui::Font::montserrat_14()` 无条件可用；其他 Montserrat
@@ -131,34 +129,21 @@ CJK 16。这些 feature 改变示例可用性，不改变未选择它们的应�
 
 ## 分配与初始化
 
-`alloc` 启用 `rs_lvgl` 的分配器支持，`rs_lvgl_ui` 必须使用它。
-`no_std` 仍允许分配；该 feature 选择的是支持分配的 API。不能使用 `ctor`
-钩子的裸机目标还要启用 `no-autoinit`，并在任何 LVGL 或 UI 调用之前执行
-`rs_lvgl::init()`。
+即使在 `no_std` 目标上，UI 也需要 `alloc`。所有平台都要在时钟和堆就绪后、使用 LVGL 前调用 `rs_lvgl::init()`。
 
 ```sh
 cargo check -p rs_lvgl_ui --no-default-features --features alloc
 cargo check -p rs_lvgl_ui --target riscv32imafc-unknown-none-elf \
-  --no-default-features --features alloc,no-autoinit
+  --no-default-features --features alloc
 ```
 
-`lvgl_alloc` 更进一步，为 Rust 分配安装基于 LVGL 的全局分配器。装箱值随后
-使用 `lv_malloc` 和 `lv_free`，因此分配与释放必须配对，LVGL 堆必须已
-初始化。只有该全局分配策略适合应用时才启用；UI 层不需要它。
+`rs_lvgl/lvgl_alloc` 提供 `rs_lvgl::LvglAlloc`，全局分配器由应用选择。只有在所有分配与释放操作都能串行执行，且 LVGL 堆在此期间始终有效时，才可安装该分配器。其他情况请保留平台分配器。
 
-`rust_timer` 暴露 `rs_lvgl::timer`，用 Rust 时钟向
-`lv_tick_set_cb` 提供 tick。底层的 `rs_lvgl_sys` 定时器 feature 是为兼容
-保留的空操作；LVGL 9 的 tick 回调是运行时 API。
+启用 `rs_lvgl/rust_timer` 后，可以通过 `rs_lvgl::timer` 为 LVGL 9 提供时钟回调。
 
 ## 使用自己的 lv_conf.h
 
-`minimal-config` 是面向内置配置的模式。没有应用头文件时，除 14 之外的每个
-可选控件和 Montserrat 字号默认关闭，除非其自身 feature 或依赖它的 feature
-启用。核心 object、label、button 和 Montserrat 14 保持开启。
-
-该模式不会对应用头文件做减法。设置 `LVGL_CONFIG_PATH` 后，头文件是唯一
-依据，构建不会修改它。显式启用的控件、字体、扩展和 SDL feature 会与头文件的
-生效宏核对：
+设置 `LVGL_CONFIG_PATH` 后，构建会原样使用应用头文件，并按生效的宏核对请求的能力。
 
 - 请求 `widget-slider` 需要 `LV_USE_SLIDER`，其原生依赖
   `LV_USE_BAR` 也必须启用。
@@ -171,15 +156,12 @@ cargo check -p rs_lvgl_ui --target riscv32imafc-unknown-none-elf \
 还有手写 API，其 Cargo feature 必须保持选中；仅靠生成包装器不能描述这部分
 公开接口。
 
-官方控件 demo 是默认路径上的例外：`rs_lvgl_sys/lv-demo-widgets` 需要完整
-集合，两者同时选择时构建会给出警告并忽略 `minimal-config`。应用头文件不
-适用这条规则。
+`rs_lvgl_sys/lv-demo-widgets` 会同时启用两个内置预设。自定义头文件也需要满足演示的要求。
 
 ## 检查为什么仍有额外控件
 
 Cargo feature 是叠加的。依赖图中任一 crate 启用 `widget-chart`，整个构建
-都会启用 chart，包括原本请求更小集合的依赖。`minimal-config` 不会移除
-另一个 crate 已启用的能力。要判断某个控件为何仍然存在，检查解析结果：
+都会启用 chart，包括原本请求更小集合的依赖。可以用以下命令查找启用控件的依赖。
 
 ```sh
 cargo tree -e features -i rs_lvgl_sys

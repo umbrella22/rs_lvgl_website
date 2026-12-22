@@ -10,7 +10,7 @@ matching translation.
 ## Build from a clean checkout
 
 This repository publishes its own GitHub Pages site at `/rs_lvgl_website/`.
-The `source/` submodule pins rs_lvgl 0.8.1 (`v0.8.1`), vendored LVGL, native configuration and
+The `source/` submodule pins rs_lvgl 0.13.0 (source revision `6bf7d25`), vendored LVGL, native configuration and
 desktop studio used by the browser consumers. Builds use that revision without
 requiring a separate library checkout next to this repository.
 
@@ -25,7 +25,6 @@ rustup target add wasm32-unknown-emscripten
 npm ci
 cargo fetch --locked --manifest-path wasm/Cargo.toml
 cargo fetch --locked --manifest-path browser-engine/Cargo.toml
-cargo generate-lockfile --manifest-path source/Cargo.toml
 cargo fetch --locked --manifest-path source/Cargo.toml
 npm run build
 npm run check-docs -- --built
@@ -162,7 +161,6 @@ rustup target add wasm32-unknown-emscripten
 npm ci
 cargo fetch --locked --manifest-path wasm/Cargo.toml
 cargo fetch --locked --manifest-path browser-engine/Cargo.toml
-cargo generate-lockfile --manifest-path source/Cargo.toml
 cargo fetch --locked --manifest-path source/Cargo.toml
 npm run playground
 ```
@@ -337,7 +335,7 @@ compilation remains available through the optional local service.
 
 ## Composition and form previews
 
-Examples and browser assets follow the pinned 0.8.1 `source/` checkout.
+Examples and browser assets follow the pinned 0.13.0 `source/` checkout.
 Run `npm run check-development-ui -- --source ./source` to validate composition,
 slots and bindings with the native compiler. The check renders
 `playground/development/forms.rs`, measures native drawing bounds in both themes,

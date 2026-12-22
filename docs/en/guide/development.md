@@ -4,7 +4,7 @@ description: Build and test the workspace, and maintain generators, native confi
 ---
 
 
-For the 0.6.0 to 0.7.0 changes, see [UI 0.7.0 migration](./ui-api-migration.md).
+For the 0.9 to 0.13.0 changes, see [UI 0.13 migration](./ui-api-migration.md).
 # Contribute
 
 Start in the directory for the Rust wrapper, native configuration or documentation you are changing. The sections below locate generated code, list checks for each layer and describe how to update documentation examples.
@@ -43,15 +43,15 @@ rs_lvgl/src/widgets/mod.rs
 
 `rs_lvgl_sys` reads the vendored `vendor/include-9.6/lv_conf.h` or an application-supplied header, writes any patched copy under `OUT_DIR`, compiles the C and optional ThorVG sources, and runs bindgen. It publishes the bindings path, enabled widgets, optional widget inventory and enabled fonts as Cargo metadata. The crate has `links = "lvgl"`, so those outputs reach dependents as `DEP_LVGL_BINDINGS`, `DEP_LVGL_WIDGETS`, `DEP_LVGL_OPTIONAL_WIDGETS` and `DEP_LVGL_FONTS`.
 
-`rs_lvgl/build.rs` reads `DEP_LVGL_BINDINGS` from the linked dependency and regenerates wrappers with `rs_lvgl_codegen`. When that metadata is absent it falls back to `rs_lvgl_sys::_bindgen_raw_src()`. The distinction matters because `rs_lvgl_sys` is both a normal and a build dependency: the build-dependency copy can have a different feature set, including `minimal-config`, so it may see a different widget set. Do not generate from an arbitrary host artifact or scan `target/` for bindings.
+`rs_lvgl/build.rs` uses only the linked target’s `DEP_LVGL_BINDINGS` and capability metadata to run `rs_lvgl_codegen`. Missing required metadata stops the build. Review skipped signatures in `OUT_DIR/omitted-methods.txt`.
 
 Generated `bindings.rs` and `generated.rs` belong to `OUT_DIR`. Change the C inputs, configuration or generator instead; the generated pointer-taking APIs retain their `unsafe` boundary.
 
-`rs_lvgl_ui` adds a handwritten declarative layer on top of `rs_lvgl`. It selects widgets and fonts through its own additive features, depends on `rs_lvgl` with `default-features = false`, and asks `rs_lvgl_sys` for `minimal-config` so disabled widgets are not compiled into the native library.
+`rs_lvgl_ui` disables lower-layer defaults and selects native capabilities through its own widget and font features.
 
 ## Configuration and feature selection
 
-Without application inputs, the vendored configuration is authoritative and `widget-*`/`font-*` features add capabilities. With `minimal-config`, optional widgets and Montserrat sizes are off unless their feature enables them; widget dependencies such as slider-to-bar and keyboard-to-buttonmatrix are enabled automatically.
+The vendored configuration combines all requested presets, widgets and fonts. Native dependencies such as bar for slider and button matrix for keyboard are enabled automatically.
 
 An application can supply its own header through `LVGL_CONFIG_PATH`. That header is authoritative and is not patched; requested Cargo capabilities must already be enabled in it or the build fails. `LVGL_EXTRA_C_DIR`, `LVGL_EXTRA_HEADERS` and `LVGL_CFLAGS` extend the C and bindgen inputs. See [Native integration](./native-integration.mdx) for the input contracts and [Features](./features.mdx) for the selection model.
 
@@ -59,12 +59,9 @@ Do not use `--all-features` as a general validation command. The matrix includes
 
 ## CI validation
 
-`.github/workflows/rust.yml` contains four jobs. The workspace build and test job runs on Ubuntu 24.04 and macOS 15. The UI, native-contract and heap jobs run on Ubuntu 24.04.
-
-`Cargo.lock` is ignored in this repository. CI resolves it first, then passes `--locked` to every later Cargo command:
+The workspace and standalone EmbedScope example both track `Cargo.lock`. These commands use the locked dependencies from [CI](https://github.com/umbrella22/rs_lvgl/blob/main/.github/workflows/rust.yml).
 
 ```sh
-cargo generate-lockfile
 cargo build --workspace --locked
 cargo test --workspace --locked -- --test-threads=1
 cargo check -p rs_lvgl_ui --locked --examples --features showcase,rust_timer
@@ -81,7 +78,7 @@ python3 scripts/render-studio.py --locked --artifacts target/studio-audit
 python3 scripts/check-ui-api.py --locked --artifacts target/ui-api-audit
 cargo test -p rs_lvgl_ui --locked --no-default-features --features alloc,components -- --test-threads=1
 cargo check -p rs_lvgl_ui --locked --no-default-features --lib
-cargo check -p rs_lvgl_ui --locked --no-default-features --features alloc,no-autoinit --lib
+cargo check -p rs_lvgl_ui --locked --no-default-features --features alloc --lib
 for capability in input-keypad input-gridnav widget-canvas widget-qrcode widget-barcode widget-gif widget-lottie widget-ime-pinyin font-cjk-14 font-cjk-16; do
   cargo check -p rs_lvgl_ui --locked --no-default-features --features "alloc,$capability" --lib
 done
@@ -166,7 +163,7 @@ python3 scripts/install-skills.py --dest ~/.agents/skills
 python3 scripts/install-skills.py --dest ../application/.agents/skills --skill rs-lvgl-ui
 ```
 
-The installer refuses to overwrite an existing skill folder. CI validates the packaged skills with `scripts/check-skills.py`; see [AI development skills](https://github.com/umbrella22/rs_lvgl/blob/v0.7.0/docs/ai-skills.md) for discovery and maintenance details.
+The installer refuses to overwrite an existing skill folder. CI validates the packaged skills with `scripts/check-skills.py`; see [AI development skills](https://github.com/umbrella22/rs_lvgl/blob/v0.13.0/docs/ai-skills.md) for discovery and maintenance details.
 
 ## Host testing and target limits
 
@@ -174,6 +171,6 @@ Host builds and tests compile and run the vendored LVGL on the development machi
 
 ## Composition and native checks
 
-The [composition and forms guide](./composition.md) covers the 0.7.0 lazy children, semantic events, typed construction, slots and bindings. Validate the pinned library with `npm run check-development-ui -- --source ./source`; use `--source ../lv_binding_rust` for a local library checkout. Normal builds and browser runtimes use the pinned `source/`.
+The [composition and forms guide](./composition.md) covers the 0.13.0 lazy children, semantic events, typed construction, slots and bindings. Validate the pinned library with `npm run check-development-ui -- --source ./source`; use `--source ../lv_binding_rust` for a local library checkout. Normal builds and browser runtimes use the pinned `source/`.
 
 The sys build publishes `DEP_LVGL_LAYOUTS` from effective target macros, and handwritten wrappers follow Flex/Grid availability independently. Run `python3 scripts/check-layout-config.py --locked` from the library root for the four-configuration consumer matrix. The declarative UI requires its supported layouts.

@@ -26,10 +26,10 @@ async function identity() {
 }
 const before = await identity();
 const layoutApi = await fs.readFile(path.join(librarySource, "rs_lvgl_ui/src/constructors/layout.rs"), "utf8");
-assert.ok(/pub fn container</.test(layoutApi), "requires the UI API from 0.6.0 or later");
+assert.ok(/pub fn container</.test(layoutApi), "requires the UI API from 0.13.0 or later");
 const uiManifest = await fs.readFile(path.join(librarySource, "rs_lvgl_ui/Cargo.toml"), "utf8");
 const apiVersion = uiManifest.match(/^version = "([^"]+)"/m)?.[1];
-assert.match(apiVersion ?? "", /^0\.8\.\d+$/, "requires the pinned rs_lvgl_ui 0.8 series");
+assert.match(apiVersion ?? "", /^0\.13\.\d+$/, "requires the pinned rs_lvgl_ui 0.13 series");
 const claritySource = await fs.readFile(path.join(websiteRoot, "playground/development/api-clarity.rs"), "utf8");
 const depthSource = await fs.readFile(path.join(websiteRoot, "playground/development/capability-depth.rs"), "utf8");
 const customSource = await fs.readFile(path.join(websiteRoot, "playground/development/custom-props.rs"), "utf8");
@@ -170,7 +170,7 @@ fn view(_: &Theme) -> View<()> {
   cases.push(...await verifyNativeGeometry({ renderer, claritySource, clarityRecipe, artifactRoot }));
   assert.equal(await identity(), before, "development native inputs changed during acceptance");
   await fs.writeFile(path.join(artifactRoot, "results.json"), JSON.stringify({
-    status: "passed", librarySource, apiFamily: `released-${apiVersion}`, sourceIdentity: before,
+    status: "passed", librarySource, apiFamily: `source-${apiVersion}`, sourceIdentity: before,
     snippetHash: sha256(source), migrationHashes: [sha256(depthSource), sha256(customSource)], cases,
     limits: "Native snapshots and compiler diagnostics; online subset interpreter and device acceptance are separate.",
   }, null, 2) + "\n");

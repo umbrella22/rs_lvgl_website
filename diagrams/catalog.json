@@ -7,7 +7,7 @@
       "type": "class",
       "title": "状态、操作与视图的分工",
       "candidate": "website/diagrams/zh/data-model.json",
-      "generated": ".archify/class-data-model-zh-0.4.0-20261105/data-model.html",
+      "generated": ".archify/class-data-model-zh-20261222-170905/data-model.html",
       "published": "website/docs/public/diagrams/zh/data-model.html",
       "guide": "declarative-ui"
     },
@@ -27,7 +27,7 @@
       "type": "dataflow",
       "title": "一份目标配置，连接 C 与 Rust",
       "candidate": "website/diagrams/zh/build-path.json",
-      "generated": ".archify/dataflow-build-path-zh-0.4.0-20261105/build-path.html",
+      "generated": ".archify/dataflow-build-path-zh-20261222-170905/build-path.html",
       "published": "website/docs/public/diagrams/zh/build-path.html",
       "guide": "native-integration"
     },
@@ -47,7 +47,7 @@
       "type": "class",
       "title": "State, actions and view ownership",
       "candidate": "website/diagrams/en/data-model.json",
-      "generated": ".archify/class-data-model-en-0.4.0-20261105/data-model.html",
+      "generated": ".archify/class-data-model-en-20261222-170905/data-model.html",
       "published": "website/docs/public/diagrams/en/data-model.html",
       "guide": "declarative-ui"
     },
@@ -67,7 +67,7 @@
       "type": "dataflow",
       "title": "One target configuration connects C and Rust",
       "candidate": "website/diagrams/en/build-path.json",
-      "generated": ".archify/dataflow-build-path-en-0.4.0-20261105/build-path.html",
+      "generated": ".archify/dataflow-build-path-en-20261222-170905/build-path.html",
       "published": "website/docs/public/diagrams/en/build-path.html",
       "guide": "native-integration"
     },

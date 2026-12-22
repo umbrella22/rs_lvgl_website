@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: Add rs_lvgl and rs_lvgl_ui from crates.io, check your build environment, and connect LVGL to your embedded Rust project.
+description: Add rs_lvgl and rs_lvgl_ui from source, check your build environment, and connect LVGL to your embedded Rust project.
 ---
 
 import { Steps } from '@rspress/core/theme';
@@ -9,7 +9,7 @@ import { GuideLinks } from '../../../components/GuideLinks';
 
 # Getting started
 
-`rs_lvgl` provides LVGL widgets, display and input APIs for embedded Rust applications. This page adds the crates.io dependencies and checks your development machine's build environment before you connect your device's drivers and clock.
+`rs_lvgl` provides LVGL widgets, display and input APIs for embedded Rust applications. This page adds local path dependencies and checks your development machine's build environment before you connect your device's drivers and clock.
 
 To try the widgets first, open the [component preview](../studio.mdx) and interact with switches, sliders and other controls.
 
@@ -48,13 +48,15 @@ SDL2 is only needed for desktop windows; its setup is covered in [Run examples](
 ### Create a project and add dependencies
 
 ```sh
+git clone https://github.com/umbrella22/rs_lvgl.git
+git -C rs_lvgl switch --detach 6bf7d25adc5d9326a968cc12124eafd952906d22
 cargo new my-display
 cd my-display
-cargo add rs_lvgl@0.8.1 --no-default-features --features alloc
-cargo add rs_lvgl_ui@0.8.1
+cargo add --path ../rs_lvgl/rs_lvgl --no-default-features --features alloc
+cargo add --path ../rs_lvgl/rs_lvgl_ui
 ```
 
-For an existing project, run the two `cargo add` commands from its directory. These guides use the 0.8 API. Cargo resolves the corresponding versions from crates.io and writes them to `Cargo.toml`.
+These commands use the 0.13.0 source revision without requiring a crates.io release. For an existing project, skip project creation and adjust both relative paths. Use the same checkout for every direct rs_lvgl dependency. See the [migration guide](https://github.com/umbrella22/rs_lvgl/blob/6bf7d25adc5d9326a968cc12124eafd952906d22/docs/ui-api-migration.md) when upgrading from 0.9.
 
 ### Check the build environment
 
@@ -62,7 +64,7 @@ For an existing project, run the two `cargo add` commands from its directory. Th
 cargo check
 ```
 
-The first build compiles the LVGL 9.6 C source bundled with the crate and generates Rust bindings and widget wrappers. Cargo downloads and builds these dependencies, so no separate LVGL installation is needed. Later builds reuse the cache when inputs have not changed.
+The first build compiles the LVGL 9.6.1 C source bundled with the crate and generates Rust bindings and widget wrappers. Cargo downloads and builds these dependencies, so no separate LVGL installation is needed. Later builds reuse the cache when inputs have not changed.
 
 A successful check confirms that the dependencies and host build tools are ready. Displaying an interface on a device also requires its target toolchain, allocator, display driver, input and clock. Continue with [Connect a device](./native-integration.mdx) for those steps.
 
@@ -73,7 +75,7 @@ A successful check confirms that the dependencies and host build tools are ready
 - [`rs_lvgl`](https://crates.io/crates/rs_lvgl) provides widget, display, input and timer APIs. Applications that manage LVGL widgets directly only need this dependency.
 - [`rs_lvgl_ui`](https://crates.io/crates/rs_lvgl_ui) adds a state-driven interface: describe the current state as a view and let the runtime update the widgets. The installation commands above include this layer.
 
-`rs_lvgl_ui` includes composite components, common widgets and bundled fonts by default. You can select a smaller [feature set](./features.mdx) for your device. Targets without automatic initialization need `no-autoinit` and a call to `rs_lvgl::init()` before other LVGL calls. See [Mount and update](./ui-runtime.mdx) for the UI lifecycle.
+`rs_lvgl_ui` includes composite components, common widgets and bundled fonts by default. You can select a smaller [feature set](./features.mdx) for your device. On every platform, initialize the clock and heap, then call `rs_lvgl::init()` before other LVGL calls. See [Mount and update](./ui-runtime.mdx) for the UI lifecycle.
 
 <details>
 <summary>When do I need rs_lvgl_sys or rs_lvgl_codegen?</summary>

@@ -4,7 +4,7 @@
   "meta": {
     "title": "一份目标配置，连接 C 与 Rust",
     "locale": "zh-CN",
-    "output": ".archify/dataflow-build-path-zh-0.4.0-20261105/build-path.html",
+    "output": ".archify/dataflow-build-path-zh-20261222-170905/build-path.html",
     "quality_profile": "showcase"
   },
   "stages": [
@@ -210,7 +210,7 @@
       "title": "读取实际链接的提供方",
       "items": [
         "rs_lvgl/build.rs 读取 DEP_LVGL_BINDINGS 与能力元数据，再生成 generated.rs。",
-        "缺少 BINDINGS 元数据时才使用构建依赖提供的原始绑定。显示、输入和计时仍由平台接入。"
+        "缺少目标绑定时构建停止。显示、输入和计时由平台接入。"
       ]
     }
   ]
