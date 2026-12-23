@@ -83,6 +83,6 @@
   {
     "type": "file",
     "name": "ui-api-migration",
-    "label": "UI 0.13 migration"
+    "label": "UI 0.17 migration"
   }
 ]

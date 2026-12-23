@@ -1,11 +1,11 @@
 ---
 title: 组合与受控表单
-description: 在 rs_lvgl_ui 0.13.0 中使用条件子节点、语义事件、类型化控件、组件插槽和显式表单绑定。
+description: 在 rs_lvgl_ui 0.17.0 中使用条件子节点、语义事件、类型化控件、组件插槽和显式表单绑定。
 ---
 
 # 组合与受控表单
 
-本页使用 `rs_lvgl_ui` 0.13.0。按[快速开始](./getting-started.mdx)添加依赖，并启用表单所需的控件。条件子节点、语义回调、插槽、类型化构造和绑定需要原生 Rust 编译器，在线演练场仅支持 Rust 子集。
+本页使用 `rs_lvgl_ui` 0.17.0。按[快速开始](./getting-started.mdx)添加依赖，并启用表单所需的控件。条件子节点、语义回调、插槽、类型化构造和绑定需要原生 Rust 编译器，在线演练场仅支持 Rust 子集。
 
 ## 用普通 Rust 组合子节点
 
@@ -41,15 +41,15 @@ fn devices(ids: &[u64], show_help: bool) -> View<()> {
 
 `typed::switch(...)` 在样式、key、动画和 `map` 调用后仍保留开关标记。在它上面调用文本框的 `placeholder` 会由 Rust 编译器拒绝。通用样式修饰方法仍遵循原有的部件语义。
 
-单个 `.child(typed::switch(...))` 或组件插槽可以直接接收 typed 节点。混合数组和迭代器元素通过 `.into_view()` 统一类型；返回 `View` 的函数、返回不同控件类型的条件分支也显式转换。转换后继续执行原有诊断与严格模式运行时检查。可选构造函数和类型标记使用相同的控件 feature。
+单个 `.child(typed::switch(...))` 或组件插槽可以直接接收 typed 节点。混合数组可以用 `views!` 统一类型。对迭代器元素、返回 `View` 的函数和返回不同控件类型的条件分支，仍可用 `.into_view()` 显式转换。转换后继续执行原有诊断与严格模式运行时检查。可选构造函数和类型标记使用相同的控件 feature。
 
 ```rust
 use rs_lvgl_ui::prelude::*;
 
 fn status(enabled: bool) -> View<()> {
-    typed::column([
-        typed::label("Power").into_view(),
-        typed::switch(enabled).on_toggle(|_| ()).into_view(),
+    typed::column(views![
+        typed::label("Power"),
+        typed::switch(enabled).on_toggle(|_| ()),
     ])
     .child_if(enabled, || typed::label("Enabled"))
     .into_view()

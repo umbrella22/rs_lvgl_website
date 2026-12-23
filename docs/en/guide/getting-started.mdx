@@ -19,7 +19,7 @@ To try the widgets first, open the [component preview](../studio.mdx) and intera
 
 ### Install the toolchain
 
-Install stable Rust through [rustup](https://rustup.rs/). Building LVGL also requires a C compiler and libclang:
+Install stable Rust 1.88 or later through [rustup](https://rustup.rs/). Building LVGL also requires a C compiler and libclang:
 
 <PlatformTabs>
 <PlatformTab label="macOS">
@@ -50,11 +50,11 @@ SDL2 is only needed for desktop windows; its setup is covered in [Run examples](
 ```sh
 cargo new my-display
 cd my-display
-cargo add rs_lvgl@0.13.0 --no-default-features --features alloc
-cargo add rs_lvgl_ui@0.13.0
+cargo add rs_lvgl@0.17.0 --no-default-features --features alloc
+cargo add rs_lvgl_ui@0.17.0
 ```
 
-For an existing application, run both `cargo add` commands in its project directory. When upgrading from 0.9, update all direct rs_lvgl dependencies together and follow the [migration guide](./ui-api-migration.md).
+For an existing application, run both `cargo add` commands in its project directory. When upgrading from 0.13, update all direct rs_lvgl dependencies together and follow the [migration guide](./ui-api-migration.md).
 
 ### Check the build environment
 

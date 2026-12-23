@@ -10,7 +10,7 @@ import { GuideLinks } from '../../../components/GuideLinks';
 
 多个页面使用同样的标题、列表行或按钮组时，可以把它们提取成返回 `View<M>` 的函数。内置的 `components` 模块也用这种方式组合控件，提供列表、导航和覆盖层。
 
-0.13.0 的条件组合、语义回调、插槽和 typed 绑定见[组合与受控表单](./composition.md)。
+0.17.0 的条件组合、语义回调、插槽和 typed 绑定见[组合与受控表单](./composition.md)。
 
 ## 从可复用的视图函数开始
 
@@ -27,6 +27,8 @@ import { GuideLinks } from '../../../components/GuideLinks';
 导航与提示条还提供 `NavState<P>`、`Toasts` 这样的普通状态结构体。把它们放进应用，在 `update` 中调用状态方法，在 `view` 中读取结果。组件沿用同一套键、样式和事件规则。
 
 ## 列表与面板
+
+长列表可以开启 `components`，使用 `virtual_list` 或 `virtual_text_list`。行高不同时用 `RowHeights` 建立索引，用 `.max_rows(n)` 限制可见行和预留行的总数。遇到 `UiError::RowBudgetExceeded` 时，缩小可视区域或提高行数预算再重试。参见[迁移指南](./ui-api-migration.md)。
 
 由数据驱动的列表同时需要顺序与稳定的条目身份。集合发生变化时，同一个标识必须继续跟随同一个条目。
 
@@ -64,7 +66,7 @@ import { GuideLinks } from '../../../components/GuideLinks';
 
 ## 设置界面
 
-下面是一个设置界面的 `App` 部分，使用导航、列表、面板、确认对话框和提示条。完整宿主程序见 [rs_lvgl_ui/examples/components.rs](https://github.com/umbrella22/rs_lvgl/blob/v0.13.0/rs_lvgl_ui/examples/components.rs)。
+下面是一个设置界面的 `App` 部分，使用导航、列表、面板、确认对话框和提示条。完整宿主程序见 [rs_lvgl_ui/examples/components.rs](https://github.com/umbrella22/rs_lvgl/blob/v0.17.0/rs_lvgl_ui/examples/components.rs)。
 
 <details>
 <summary>查看完整的设置页 App</summary>
@@ -228,7 +230,7 @@ impl App for Settings {
 
 ## 可运行示例
 
-[components.rs](https://github.com/umbrella22/rs_lvgl/blob/v0.13.0/rs_lvgl_ui/examples/components.rs) 在同一个应用中使用导航、列表行、面板、重置对话框与成功提示条，并演示只在队列非空时投递 tick 消息来推进提示条。
+[components.rs](https://github.com/umbrella22/rs_lvgl/blob/v0.17.0/rs_lvgl_ui/examples/components.rs) 在同一个应用中使用导航、列表行、面板、重置对话框与成功提示条，并演示只在队列非空时投递 tick 消息来推进提示条。
 
 ```sh
 cargo run -p rs_lvgl_ui --example components --features simulator

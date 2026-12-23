@@ -10,7 +10,7 @@ import { GuideLinks } from '../../../components/GuideLinks';
 
 When several screens share a title, list row or button group, extract a function that returns `View<M>`. The built-in `components` module composes widgets in the same way to provide lists, navigation and overlays.
 
-The [composition and forms guide](./composition.md) covers lazy children, semantic callbacks, slots and typed bindings in 0.13.0.
+The [composition and forms guide](./composition.md) covers lazy children, semantic callbacks, slots and typed bindings in 0.17.0.
 
 ## Start with a reusable view function
 
@@ -27,6 +27,8 @@ Pass the data a title, list or dialog needs through function arguments. A compon
 Navigation and toasts also provide plain state structs such as `NavState<P>` and `Toasts`. Store them in the app, call their state methods in `update`, and read the result in `view`. Components use the same keys, styles and event rules as other views.
 
 ## Lists and panels
+
+For long lists, use `virtual_list` or `virtual_text_list` with the `components` feature. Keep a `RowHeights` index for variable-height records and use `.max_rows(n)` to limit the visible and overscan rows together. Handle `UiError::RowBudgetExceeded` before retrying with a smaller viewport or a larger budget. See the [migration guide](./ui-api-migration.md).
 
 A data-driven list needs both an order and stable item identities. The same identifiers must follow the items when the collection changes.
 
@@ -64,7 +66,7 @@ Toasts have no internal timer. The application advances them from a message, for
 
 ## A settings screen
 
-The following is the `App` portion of a settings screen using navigation, a list, a panel, a confirmation dialog and toasts. The complete host program is [rs_lvgl_ui/examples/components.rs](https://github.com/umbrella22/rs_lvgl/blob/v0.13.0/rs_lvgl_ui/examples/components.rs).
+The following is the `App` portion of a settings screen using navigation, a list, a panel, a confirmation dialog and toasts. The complete host program is [rs_lvgl_ui/examples/components.rs](https://github.com/umbrella22/rs_lvgl/blob/v0.17.0/rs_lvgl_ui/examples/components.rs).
 
 <details>
 <summary>Show the complete settings App</summary>
@@ -228,7 +230,7 @@ Components read color and font tokens from the `Theme` passed to `view`; `Theme:
 
 ## Runnable example
 
-[components.rs](https://github.com/umbrella22/rs_lvgl/blob/v0.13.0/rs_lvgl_ui/examples/components.rs) uses navigation, list rows, a panel, a reset dialog and success toasts in one application. It also shows toasts advancing from a tick message posted only while the queue is non-empty.
+[components.rs](https://github.com/umbrella22/rs_lvgl/blob/v0.17.0/rs_lvgl_ui/examples/components.rs) uses navigation, list rows, a panel, a reset dialog and success toasts in one application. It also shows toasts advancing from a tick message posted only while the queue is non-empty.
 
 ```sh
 cargo run -p rs_lvgl_ui --example components --features simulator

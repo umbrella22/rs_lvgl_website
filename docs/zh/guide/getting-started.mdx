@@ -19,6 +19,8 @@ import { GuideLinks } from '../../../components/GuideLinks';
 
 ### 安装工具链
 
+rs_lvgl 0.17.0 要求 Rust 1.88 或更高版本。
+
 通过 [rustup](https://rustup.rs/) 安装稳定版 Rust。构建 LVGL 还需要 C 编译器和 libclang：
 
 <PlatformTabs>
@@ -50,11 +52,11 @@ SDL2 仅用于桌面窗口，安装步骤见[运行示例](./examples.mdx)。启
 ```sh
 cargo new my-display
 cd my-display
-cargo add rs_lvgl@0.13.0 --no-default-features --features alloc
-cargo add rs_lvgl_ui@0.13.0
+cargo add rs_lvgl@0.17.0 --no-default-features --features alloc
+cargo add rs_lvgl_ui@0.17.0
 ```
 
-已有项目可以在项目目录里执行两条 `cargo add` 命令。从 0.9 升级时，请同步更新直接依赖的 rs_lvgl 系列 crate，详见[迁移指南](./ui-api-migration.md)。
+已有项目可以在项目目录里执行两条 `cargo add` 命令。从 0.13 升级时，请同步更新直接依赖的 rs_lvgl 系列 crate，详见[迁移指南](./ui-api-migration.md)。
 
 ### 检查构建环境
 

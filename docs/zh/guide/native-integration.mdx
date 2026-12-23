@@ -36,6 +36,12 @@ let display = rs_lvgl::Display::register::<_, { 320 * 240 }>(320, 240, |refresh|
 `lv_color_t` 值，不一定是 RGB888 像素；flush 回调必须按真实区域、stride 和
 格式处理，并在传输完成后调用 `lv_display_flush_ready`。
 
+### 规划局部传输
+
+用 `rs_lvgl::transfer::DirtySpans` 记录每个行带内发生变化的列。物体移动时要同时覆盖新旧位置。绘制时保留原始裁剪范围。只有在减少的像素足以抵消额外的面板事务开销时，才拆分发往屏幕的数据。[C3 对照测试](https://github.com/umbrella22/rs_lvgl/blob/v0.17.0/examples/c3-pfd/PERFORMANCE.md#tiled-transfer-experiment)中，进一步拆分虽减少了传输像素，每秒完成的帧数却下降了。
+
+如果同步刷新回调返回后还要继续异步 DMA，需在返回前把像素复制到驱动持有的内存。可用 `Staging` 管理一到两个驱动缓冲区，用 `FrameStats` 统计完成的帧。驱动仍负责对齐、缓存维护和等待传输完成。参见[面板传输指南](https://github.com/umbrella22/rs_lvgl/blob/v0.17.0/docs/display.md#planning-and-staging-panel-transfers)。
+
 ### 提供时间并驱动循环
 
 时钟和定时器派发是两件事：
@@ -87,7 +93,7 @@ let display = rs_lvgl::Display::register::<_, { 320 * 240 }>(320, 240, |refresh|
 ## 选择 LVGL 配置
 
 没有应用输入时，构建读取
-[`vendor/include-9.6/lv_conf.h`](https://github.com/umbrella22/rs_lvgl/blob/v0.13.0/rs_lvgl_sys/vendor/include-9.6/lv_conf.h)，
+[`vendor/include-9.6/lv_conf.h`](https://github.com/umbrella22/rs_lvgl/blob/v0.17.0/rs_lvgl_sys/vendor/include-9.6/lv_conf.h)，
 并在 Cargo feature 改变选择时把补丁副本写入 `OUT_DIR/conf`。仓库中的头文件
 不会被改写。默认头文件使用 CLIB 分配器，关闭 SDL 和日志，启用核心控件集以及
 Montserrat 12、14、16、28、48。可选媒体和输入扩展（QR、条码、GIF、Lottie、

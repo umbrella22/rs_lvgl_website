@@ -1,11 +1,11 @@
 ---
 title: Composition and controlled forms
-description: Use lazy children, semantic events, typed widget construction, component slots and explicit form bindings in rs_lvgl_ui 0.13.0.
+description: Use lazy children, semantic events, typed widget construction, component slots and explicit form bindings in rs_lvgl_ui 0.17.0.
 ---
 
 # Composition and controlled forms
 
-Use the [installation guide](./getting-started.mdx) for `rs_lvgl_ui` 0.13.0 and enable the form’s widget features. The conditional children, semantic callbacks, slots, typed constructors and bindings here require the native Rust compiler. The online Playground supports a subset of Rust.
+Use the [installation guide](./getting-started.mdx) for `rs_lvgl_ui` 0.17.0 and enable the form’s widget features. The conditional children, semantic callbacks, slots, typed constructors and bindings here require the native Rust compiler. The online Playground supports a subset of Rust.
 
 ## Compose children in ordinary Rust
 
@@ -41,15 +41,15 @@ A reusable component remains a function: arguments supply state and content, the
 
 `typed::switch(...)` retains a switch marker through styles, keys, animations and `map`. A textarea property such as `placeholder` then fails Rust compilation on a switch. Shared style modifiers retain their existing part semantics.
 
-A single `.child(typed::switch(...))` or component slot accepts a typed node directly. Mixed arrays and iterator items convert with `.into_view()`; branches with different widget types and functions returning `View` also erase explicitly. After conversion the existing diagnostic/strict runtime checks apply. Optional constructors and markers use the same widget feature gates.
+A single `.child(typed::switch(...))` or component slot accepts a typed node directly. Use `views!` for a mixed array. Convert iterator items, different branch types and typed return values explicitly with `.into_view()` when a `View` is required. After conversion the existing diagnostic/strict runtime checks apply. Optional constructors and markers use the same widget feature gates.
 
 ```rust
 use rs_lvgl_ui::prelude::*;
 
 fn status(enabled: bool) -> View<()> {
-    typed::column([
-        typed::label("Power").into_view(),
-        typed::switch(enabled).on_toggle(|_| ()).into_view(),
+    typed::column(views![
+        typed::label("Power"),
+        typed::switch(enabled).on_toggle(|_| ()),
     ])
     .child_if(enabled, || typed::label("Enabled"))
     .into_view()

@@ -7,7 +7,7 @@ import { repositoryRoot, sha256, encodePng } from "./playground-native.mjs";
 
 const manifest = await verifyWasm();
 const pages = JSON.parse(await fs.readFile(path.join(repositoryRoot, "wasm/sources.json"), "utf8"));
-assert.equal(pages.length, 11, "0.13.0 includes the control and chart depth pages");
+assert.equal(pages.length, 11, "0.17.0 includes the control and chart depth pages");
 const { default: createStudio } = await import(pathToFileURL(path.join(wasmRoot, "studio.mjs")));
 const wasmBinary = await fs.readFile(path.join(wasmRoot, "studio.wasm"));
 const directory = path.join(repositoryRoot, "target/rspress-wasm/acceptance");
